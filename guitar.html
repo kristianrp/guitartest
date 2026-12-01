@@ -95,6 +95,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .overlay h2{margin:0;font-size:2rem}
 .stars{font-size:3rem;letter-spacing:.2em}
 .hud{position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;color:var(--stage-fg);font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 3px #000}
+.gamerow{display:flex;gap:14px;flex:1;min-height:0}
+.gamerow .stagewrap{flex:1;min-width:0}
+.gside{width:340px;flex:none;align-self:flex-start}
+.gside .gnote{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.gside .gbig{font-size:5rem;font-weight:800;line-height:1}
+.gside p{margin:2px 0;color:var(--muted)}
+@media (max-width:900px){.gamerow{flex-direction:column}.gside{width:auto;align-self:stretch}}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:20}
 .panel{background:var(--card);border-radius:20px;padding:22px;max-width:640px;width:100%;border:1px solid var(--line)}
 .panel h2{margin:0 0 12px}
@@ -569,6 +576,24 @@ function gameView(song){
   let overlay = null;
   let startAt = 0, running = false, finished = false, score = 0, combo = 0, hits = 0, raf = 0, flashT = 0, flashLane = -1, popup = '', popupT = 0;
 
+  const gBig = el('div', { class: 'gbig' });
+  const gTxt = el('div');
+  const gFret = el('div');
+  const side = el('div', { class: 'card gside' },
+    el('h3', {}, 'Næste tone'),
+    el('div', { class: 'gnote' }, gBig, gTxt), gFret);
+  let shown = null;
+  function updateSide(){
+    const n = seq.find(x => !x.hit && !x.miss) || null;
+    if (n === shown) return;
+    shown = n;
+    if (!n){ gBig.textContent = ''; gTxt.replaceChildren(); gFret.innerHTML = ''; return; }
+    gBig.textContent = noteLabel(n.midi);
+    gTxt.replaceChildren(
+      el('b', {}, n.fret === 0 ? 'Åben ' + strName(n.lane) : strName(n.lane)[0].toUpperCase() + strName(n.lane).slice(1)),
+      el('p', {}, n.fret === 0 ? 'Slå an uden at holde ned' : n.fret + '. bånd'));
+    gFret.innerHTML = fretSvg({ s: n.lane, f: n.fret });
+  }
   const micBtn = startMicButton();
   function showOverlay(children){
     if (overlay) overlay.remove();
@@ -577,6 +602,7 @@ function gameView(song){
   }
   function begin(){
     seq.forEach(n => { n.hit = false; n.miss = false; });
+    shown = undefined; updateSide();
     score = 0; combo = 0; hits = 0; finished = false;
     startAt = performance.now() / 1000 + 3.2;
     running = true;
@@ -675,6 +701,7 @@ function gameView(song){
     const now = performance.now() / 1000 - startAt;
     for (const n of seq) if (!n.hit && !n.miss && now - n.t > WINDOW){ n.miss = true; combo = 0; }
     draw(now);
+    updateSide();
     hud.querySelector('#sc').textContent = 'Point ' + score;
     hud.querySelector('#cb').textContent = combo > 1 ? combo + ' i træk' : '';
     if (now > endT){ finish(); return; }
@@ -699,8 +726,8 @@ function gameView(song){
     el('div', { class: 'title-row' },
       el('button', { class: 'small', type: 'button', onclick: () => show(homeView()) }, '‹ Sange'),
       el('h2', {}, song.title + ' – spil')),
-    wrap);
-  setTimeout(() => { resize(); intro(); }, 0);
+    el('div', { class: 'gamerow' }, wrap, side));
+  setTimeout(() => { resize(); updateSide(); intro(); }, 0);
   return {
     root, wake: true,
     destroy(){ running = false; cancelAnimationFrame(raf); ro.disconnect(); mic.noteSubs.delete(onNote); mic.stateSubs.delete(syncMic); micBtn._cleanup(); }
