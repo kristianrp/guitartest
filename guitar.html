@@ -70,6 +70,14 @@ svg.fret .dot{fill:var(--accent)}
 svg.fret .open{fill:none;stroke:var(--accent);stroke-width:4}
 svg.fret text{fill:var(--muted);font-size:11px;text-anchor:middle}
 svg.fret text.dn{fill:var(--on-accent);font-weight:700;font-size:12px}
+svg.fret text.sl{font-weight:700;font-size:14px}
+svg.fret text.sl.on{fill:var(--accent);font-size:17px}
+.strrow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0 6px}
+.sc{border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;min-width:0}
+.sc b{display:block;font-size:1.5rem;line-height:1.2}
+.sc span{display:block;font-size:.8rem;color:var(--muted);min-height:1.2em}
+.sc.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sc.on span{color:var(--on-accent);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:auto;max-height:50vh}
 .chip{min-width:42px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);text-align:center;font-weight:700;font-size:.95rem}
 .chip.done{background:var(--accent);color:var(--on-accent);border-color:transparent;opacity:.55}
@@ -439,16 +447,18 @@ function homeView(){
 
 /* ---------- Gribebræt ---------- */
 function fretSvg(p){
-  const x0 = 34, fw = 52;
+  const x0 = 56, fw = 48;
   let g = '';
+  const lbl = ['E', 'A', 'D', 'G', state.dk ? 'H' : 'B', 'e'];
   for (let i = 0; i < 6; i++){
     const y = 14 + i * 18;
     const strIdx = 5 - i;
     g += '<line x1="' + x0 + '" x2="' + (x0 + fw * 5) + '" y1="' + y + '" y2="' + y + '" class="fs' + (strIdx === p.s ? ' on' : '') + '"/>';
+    g += '<text x="12" y="' + (y + 4) + '" class="sl' + (strIdx === p.s ? ' on' : '') + '">' + lbl[strIdx] + '</text>';
   }
   for (let k = 0; k <= 5; k++) g += '<line x1="' + (x0 + fw * k) + '" x2="' + (x0 + fw * k) + '" y1="14" y2="104" class="' + (k === 0 ? 'nut' : 'fl') + '"/>';
   const y = 14 + (5 - p.s) * 18;
-  if (p.f === 0) g += '<circle cx="' + (x0 - 16) + '" cy="' + y + '" r="8" class="open"/>';
+  if (p.f === 0) g += '<circle cx="' + (x0 - 18) + '" cy="' + y + '" r="8" class="open"/>';
   else if (p.f <= 5){
     g += '<circle cx="' + (x0 + fw * (p.f - 0.5)) + '" cy="' + y + '" r="10" class="dot"/>';
     g += '<text x="' + (x0 + fw * (p.f - 0.5)) + '" y="' + (y + 4) + '" class="dn">' + p.f + '</text>';
@@ -464,6 +474,7 @@ function practiceView(song){
   const targetEl = el('div', { class: 'target' });
   const hintEl = el('div', { class: 'hint' });
   const fretHolder = el('div');
+  const strRow = el('div', { class: 'strrow' });
   const chipsEl = el('div', { class: 'chips' });
   const statusEl = el('div', { class: 'status' });
   const levelEl = el('div', { class: 'level' }, el('i'));
@@ -475,8 +486,12 @@ function practiceView(song){
       targetEl.textContent = '✓';
       hintEl.replaceChildren(el('b', {}, 'Flot spillet!'), el('p', {}, 'Vi tager den fra start om lidt.'));
       fretHolder.innerHTML = '';
+      strRow.replaceChildren();
     } else {
       const n = notes[idx], p = pos(n.midi);
+      const sl = ['E', 'A', 'D', 'G', state.dk ? 'H' : 'B', 'e'];
+      strRow.replaceChildren(...[0, 1, 2, 3, 4, 5].map(s => el('div', { class: 'sc' + (s === p.s ? ' on' : '') },
+        el('b', {}, sl[s]), el('span', {}, s === p.s ? (p.f === 0 ? 'åben' : p.f + '. bånd') : ''))));
       targetEl.textContent = noteLabel(n.midi);
       hintEl.replaceChildren(
         el('b', {}, 'Spil ' + noteLabel(n.midi)),
@@ -523,6 +538,7 @@ function practiceView(song){
       el('button', { class: 'small', type: 'button', onclick: () => show(homeView()) }, '‹ Sange'),
       el('h2', {}, song.title), roundEl),
     el('div', { class: 'big' }, targetEl, hintEl),
+    strRow,
     fretHolder);
   const right = el('div', { class: 'card' },
     el('h3', {}, 'Sangen'),
@@ -543,7 +559,7 @@ function gameView(song){
   const gbpm = Math.min(song.bpm || 80, 70);
   const secPerBeat = 60 / gbpm;
   let t = 0;
-  const seq = notes.map(n => { const o = { t, midi: n.midi, lane: pos(n.midi).s, hit: false, miss: false, hitAt: 0 }; t += n.dur * secPerBeat; return o; });
+  const seq = notes.map(n => { const pp = pos(n.midi); const o = { t, midi: n.midi, lane: pp.s, fret: pp.f, hit: false, miss: false, hitAt: 0 }; t += n.dur * secPerBeat; return o; });
   const endT = seq.length ? seq[seq.length - 1].t + 1.5 : 1;
   const FALL = 2.2, WINDOW = 0.55;
 
@@ -625,7 +641,7 @@ function gameView(song){
       ctx.fillStyle = colors[i];
       ctx.fillText(names[i], padX + laneW * (i + 0.5), hitY + (H - hitY) * 0.5);
     }
-    const rad = Math.min(laneW * 0.34, 34 * dpr);
+    const rad = Math.min(laneW * 0.4, 44 * dpr);
     for (const n of seq){
       if (n.hit) continue;
       const y = hitY - (n.t - now) / FALL * (hitY - topY);
@@ -634,8 +650,10 @@ function gameView(song){
       ctx.globalAlpha = n.miss ? 0.25 : 1;
       ctx.fillStyle = colors[n.lane];
       ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(rad * 0.95) + 'px system-ui';
-      ctx.fillText(noteLabel(n.midi), x, y + 1);
+      ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(rad * 0.8) + 'px system-ui';
+      ctx.fillText(noteLabel(n.midi), x, y - rad * 0.2);
+      ctx.font = '700 ' + Math.round(rad * 0.4) + 'px system-ui';
+      ctx.fillText(n.fret === 0 ? 'åben' : n.fret + '. bånd', x, y + rad * 0.52);
       ctx.globalAlpha = 1;
     }
     for (const n of seq){
