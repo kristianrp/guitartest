@@ -49,6 +49,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .needle{position:absolute;top:3px;bottom:3px;width:14px;margin-left:-7px;left:50%;border-radius:7px;background:var(--muted);transition:left .08s,background .15s}
 .scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin:0 6px}
 .verdict{text-align:center;font-weight:600;min-height:1.6em;margin-top:8px}
+.level{position:relative;height:14px;border-radius:7px;background:var(--line);margin:6px 6px 4px}
+.level .fill{height:100%;width:0;border-radius:7px;background:var(--muted);transition:width .06s,background .15s}
+.level .fill.hot{background:var(--accent)}
+.level .gate{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--fg);opacity:.5}
 .strings{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .chip{border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;transition:background .15s,border-color .15s}
 .chip b{display:block;font-size:1.5rem}
@@ -69,7 +73,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 .msg.err{border:1px solid var(--bad)}
 label.chk{display:flex;align-items:center;gap:10px;min-height:44px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
-.dbg{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums;margin-top:10px}
+.dbg{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums;margin:0}
 </style>
 </head>
 <body>
@@ -85,6 +89,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
       <div class="row" style="margin-bottom:8px">
         <button id="micBtn" class="primary" type="button">Start lytning</button>
         <label class="chk"><input id="dk" type="checkbox"> Danske nodenavne (H i stedet for B)</label>
+        <label class="chk"><input id="agc" type="checkbox"> Lad iPad'en forstærke mikrofonen</label>
       </div>
       <div id="msg" class="msg" role="status"></div>
       <div id="note" class="note dim" aria-live="polite"><span id="noteName">–</span><span id="noteOct"></span></div>
@@ -92,6 +97,9 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
       <div class="meter" aria-hidden="true"><div class="mid"></div><div id="needle" class="needle"></div></div>
       <div class="scale" aria-hidden="true"><span>For lav</span><span>Ramt</span><span>For høj</span></div>
       <div class="verdict" id="verdict"></div>
+      <h2 style="margin-top:14px">Hvor meget hører mikrofonen</h2>
+      <div class="level" aria-hidden="true"><div id="levelFill" class="fill"></div><div id="gate" class="gate"></div></div>
+      <div class="scale" aria-hidden="true"><span>Stille</span><span>Streg = mindste lyd, der tæller</span><span>Højt</span></div>
     </section>
 
     <section class="card" aria-labelledby="h-strings">
@@ -130,6 +138,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
 
 // BEGIN CORE
 const NOTE = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const RMS_GATE = 0.002;
 
 function detectPitch(buf, sr){
   const n = buf.length;
@@ -137,7 +146,7 @@ function detectPitch(buf, sr){
   let sum = 0;
   for (let i = 0; i < n; i++) sum += buf[i] * buf[i];
   const rms = Math.sqrt(sum / n);
-  if (rms < 0.008) return { freq: null, clarity: 0, rms };
+  if (rms < RMS_GATE) return { freq: null, clarity: 0, rms };
 
   const minTau = Math.floor(sr / 1000);
   const maxTau = Math.min(W - 1, Math.floor(sr / 70));
@@ -194,7 +203,8 @@ const STRINGS = [
 const $ = id => document.getElementById(id);
 const els = {
   micBtn: $('micBtn'), msg: $('msg'), note: $('note'), noteName: $('noteName'), noteOct: $('noteOct'),
-  freq: $('freq'), needle: $('needle'), verdict: $('verdict'), strings: $('strings'), dk: $('dk'),
+  freq: $('freq'), needle: $('needle'), verdict: $('verdict'), strings: $('strings'), dk: $('dk'), agc: $('agc'),
+  levelFill: $('levelFill'), gate: $('gate'),
   time: $('time'), playDot: $('playDot'), playTxt: $('playTxt'), resetBtn: $('resetBtn'),
   bpm: $('bpm'), bpmVal: $('bpmVal'), bpmMinus: $('bpmMinus'), bpmPlus: $('bpmPlus'),
   metroBtn: $('metroBtn'), beats: $('beats'), dbg: $('dbg')
@@ -207,8 +217,16 @@ function label(name){
   return name;
 }
 
+/* ---------- Niveau ---------- */
+function levelPct(rms){
+  if (rms <= 0) return 0;
+  const db = 20 * Math.log10(rms);
+  return Math.max(0, Math.min(1, (db + 70) / 60)) * 100;
+}
+els.gate.style.left = levelPct(RMS_GATE) + '%';
+
 /* ---------- Streng-felter ---------- */
-const chips = STRINGS.map(s => {
+const chips = STRINGS.map(() => {
   const c = document.createElement('div');
   c.className = 'chip';
   c.innerHTML = '<b></b><span></span>';
@@ -222,7 +240,7 @@ function renderChips(){
     chips[i].querySelector('span').textContent = s.f.toFixed(1).replace('.', ',') + ' Hz';
   });
 }
-els.dk.addEventListener('change', () => { renderChips(); lastShown = null; });
+els.dk.addEventListener('change', renderChips);
 renderChips();
 
 /* ---------- Lyd ---------- */
@@ -231,14 +249,19 @@ function ensureCtx(){
   if (!ac){
     const AC = window.AudioContext || window.webkitAudioContext;
     ac = new AC();
+    ac.addEventListener('statechange', () => {
+      if (ac.state === 'suspended' || ac.state === 'interrupted'){
+        ac.resume().catch(() => {});
+      }
+    });
   }
-  if (ac.state === 'suspended') ac.resume();
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
   return ac;
 }
 
 /* ---------- Mikrofon og tonegenkendelse ---------- */
 let stream = null, source = null, analyser = null, buf = null, loop = null;
-let recent = [], lastHit = 0, lastTick = 0, active = 0, lastShown = null;
+let recent = [], lastHit = 0, lastTick = 0, active = 0;
 
 function showMsg(text, isErr){
   els.msg.textContent = text;
@@ -274,12 +297,18 @@ function showNote(f){
   els.needle.style.background = a <= 10 ? 'var(--good)' : a <= 25 ? 'var(--warn)' : 'var(--bad)';
   els.verdict.textContent = a <= 10 ? 'Ramt' : nn.cents < 0 ? 'Lidt for lav' : 'Lidt for høj';
 
-  let best = -1, bestDiff = 999;
+  // Find den streng, der ligger nærmest på tonen. Oktavfejl tåles, så en dyb streng,
+  // der høres en oktav for højt, stadig lyser.
+  let best = -1, bestFold = 9999, bestAbs = 9999;
   STRINGS.forEach((s, i) => {
-    const diff = Math.abs(1200 * Math.log2(f / s.f));
-    if (diff < bestDiff){ bestDiff = diff; best = i; }
+    const cc = 1200 * Math.log2(f / s.f);
+    const fold = Math.abs(cc - 1200 * Math.round(cc / 1200));
+    const abs = Math.abs(cc);
+    if (fold < bestFold - 1 || (Math.abs(fold - bestFold) <= 1 && abs < bestAbs)){
+      best = i; bestFold = fold; bestAbs = abs;
+    }
   });
-  chips.forEach((ch, i) => ch.classList.toggle('hit', i === best && bestDiff <= 50));
+  chips.forEach((ch, i) => ch.classList.toggle('hit', i === best && bestFold <= 50));
 }
 
 function tick(){
@@ -288,18 +317,24 @@ function tick(){
   const now = performance.now();
   const dt = Math.min((now - lastTick) / 1000, 0.25);
   lastTick = now;
-  els.dbg.textContent = 'Samplerate ' + ac.sampleRate + ' Hz · niveau ' + r.rms.toFixed(3) + ' · sikkerhed ' + r.clarity.toFixed(2);
+
+  els.levelFill.style.width = levelPct(r.rms) + '%';
+  els.levelFill.classList.toggle('hot', r.rms >= RMS_GATE);
+  els.dbg.textContent = 'Niveau ' + r.rms.toFixed(4) + ' · sikkerhed ' + r.clarity.toFixed(2) +
+    ' · samplerate ' + ac.sampleRate + ' Hz · lyd: ' + ac.state;
 
   const ok = r.freq && r.clarity >= 0.8 && r.freq >= 70 && r.freq <= 1000;
   if (ok){
+    // Ny tone langt fra den forrige: skift med det samme i stedet for at vente på medianen.
+    if (recent.length && Math.abs(1200 * Math.log2(r.freq / median(recent))) > 80) recent = [];
     recent.push(r.freq);
-    if (recent.length > 5) recent.shift();
+    if (recent.length > 3) recent.shift();
     showNote(median(recent));
     lastHit = now;
     active += dt;
     els.playDot.classList.add('on');
     els.playTxt.textContent = 'Spiller nu';
-  } else if (now - lastHit > 500){
+  } else if (now - lastHit > 700){
     recent = [];
     setIdle();
     els.freq.textContent = 'Spil en enkelt streng';
@@ -318,7 +353,7 @@ async function startMic(){
   try{
     ensureCtx();
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: els.agc.checked }
     });
   } catch (e){
     const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
@@ -328,6 +363,10 @@ async function startMic(){
     return;
   }
   hideMsg();
+  try { await ac.resume(); } catch (e) {}
+  if (ac.state !== 'running'){
+    showMsg('iPad\'en har sat lyden på pause. Tryk Stop lytning og Start lytning igen.', true);
+  }
   source = ac.createMediaStreamSource(stream);
   analyser = ac.createAnalyser();
   analyser.fftSize = 4096;
@@ -348,11 +387,13 @@ function stopMic(){
   els.noteName.textContent = '–';
   els.noteOct.textContent = '';
   els.freq.textContent = 'Spil en enkelt streng';
+  els.levelFill.style.width = '0%';
   els.micBtn.textContent = 'Start lytning';
   els.micBtn.classList.add('primary');
 }
 
 els.micBtn.addEventListener('click', () => { loop ? stopMic() : startMic(); });
+els.agc.addEventListener('change', async () => { if (loop){ stopMic(); await startMic(); } });
 els.resetBtn.addEventListener('click', () => { active = 0; els.time.textContent = fmtTime(0); });
 
 /* ---------- Metronom ---------- */
