@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guitar-test</title>
+<style>
+:root{
+  --bg:#f6f5f2; --fg:#1d1d1b; --muted:#6b6a64; --card:#ffffff; --line:#dcdad2;
+  --accent:#1f6f5c; --on-accent:#ffffff; --good:#2e8b57; --warn:#c8861a; --bad:#c0392b;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141815; --fg:#eceae3; --muted:#9a988f; --card:#1e231f; --line:#333a34;
+    --accent:#5cc4a6; --on-accent:#0e1411; --good:#5ec98a; --warn:#e0a640; --bad:#e5695b;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--fg);
+  font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+header{max-width:1100px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+h1{font-size:1.5rem;margin:0}
+.sub{color:var(--muted);margin:0}
+main{max-width:1100px;margin:0 auto;display:grid;gap:16px;grid-template-columns:1.4fr 1fr}
+@media (max-width:780px){main{grid-template-columns:1fr}}
+.col{display:grid;gap:16px;align-content:start;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+h2{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:600}
+button{
+  font:inherit;font-weight:600;min-height:56px;padding:0 22px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);cursor:pointer;touch-action:manipulation;
+}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note{display:flex;align-items:baseline;justify-content:center;gap:10px;min-height:9.5rem;transition:opacity .2s}
+.note.dim{opacity:.3}
+#noteName{font-size:clamp(5.5rem,17vw,9rem);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#noteOct{font-size:2rem;color:var(--muted)}
+.freq{text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.6em}
+.meter{position:relative;height:30px;border-radius:15px;background:var(--line);margin:18px 6px 6px}
+.meter .mid{position:absolute;left:50%;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--fg);opacity:.45;border-radius:2px}
+.needle{position:absolute;top:3px;bottom:3px;width:14px;margin-left:-7px;left:50%;border-radius:7px;background:var(--muted);transition:left .08s,background .15s}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin:0 6px}
+.verdict{text-align:center;font-weight:600;min-height:1.6em;margin-top:8px}
+.strings{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.chip{border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;transition:background .15s,border-color .15s}
+.chip b{display:block;font-size:1.5rem}
+.chip span{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+.chip.hit{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip.hit span{color:var(--on-accent)}
+.time{font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--line);margin-right:8px;vertical-align:middle}
+.dot.on{background:var(--good)}
+.bpm{font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums;min-width:4ch;text-align:center}
+input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
+.beats{display:flex;gap:10px;margin-top:12px}
+.beat{flex:1;height:14px;border-radius:7px;background:var(--line)}
+.beat.on{background:var(--accent)}
+.beat.accent.on{background:var(--warn)}
+.msg{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--line);display:none}
+.msg.show{display:block}
+.msg.err{border:1px solid var(--bad)}
+label.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.dbg{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Guitar-test</h1>
+  <p class="sub">Tjek om iPad'en kan høre guitaren</p>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card" aria-labelledby="h-tuner">
+      <h2 id="h-tuner">Tonen lige nu</h2>
+      <div class="row" style="margin-bottom:8px">
+        <button id="micBtn" class="primary" type="button">Start lytning</button>
+        <label class="chk"><input id="dk" type="checkbox"> Danske nodenavne (H i stedet for B)</label>
+      </div>
+      <div id="msg" class="msg" role="status"></div>
+      <div id="note" class="note dim" aria-live="polite"><span id="noteName">–</span><span id="noteOct"></span></div>
+      <div class="freq" id="freq">Spil en enkelt streng</div>
+      <div class="meter" aria-hidden="true"><div class="mid"></div><div id="needle" class="needle"></div></div>
+      <div class="scale" aria-hidden="true"><span>For lav</span><span>Ramt</span><span>For høj</span></div>
+      <div class="verdict" id="verdict"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-strings">
+      <h2 id="h-strings">De seks strenge</h2>
+      <div class="strings" id="strings"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card" aria-labelledby="h-time">
+      <h2 id="h-time">Aktiv spilletid</h2>
+      <div class="time" id="time">0:00</div>
+      <p class="sub"><span id="playDot" class="dot"></span><span id="playTxt">Tæller kun, mens der spilles</span></p>
+      <div class="row" style="margin-top:10px"><button id="resetBtn" type="button">Nulstil</button></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-metro">
+      <h2 id="h-metro">Metronom</h2>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+        <button id="bpmMinus" type="button" aria-label="Langsommere">−</button>
+        <div class="bpm"><span id="bpmVal">80</span><div class="sub" style="font-size:.9rem;font-weight:400">slag i minuttet</div></div>
+        <button id="bpmPlus" type="button" aria-label="Hurtigere">+</button>
+      </div>
+      <input id="bpm" type="range" min="40" max="200" value="80" aria-label="Tempo">
+      <div class="row" style="margin-top:6px"><button id="metroBtn" class="primary" type="button">Start metronom</button></div>
+      <div class="beats" id="beats" aria-hidden="true"></div>
+    </section>
+
+    <p id="dbg" class="dbg"></p>
+  </div>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+// BEGIN CORE
+const NOTE = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+function detectPitch(buf, sr){
+  const n = buf.length;
+  const W = n >> 1;
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += buf[i] * buf[i];
+  const rms = Math.sqrt(sum / n);
+  if (rms < 0.008) return { freq: null, clarity: 0, rms };
+
+  const minTau = Math.floor(sr / 1000);
+  const maxTau = Math.min(W - 1, Math.floor(sr / 70));
+  const d = new Float32Array(maxTau + 1);
+  for (let tau = 1; tau <= maxTau; tau++){
+    let s = 0;
+    for (let i = 0; i < W; i++){ const x = buf[i] - buf[i + tau]; s += x * x; }
+    d[tau] = s;
+  }
+  const cm = new Float32Array(maxTau + 1);
+  cm[0] = 1;
+  let run = 0;
+  for (let tau = 1; tau <= maxTau; tau++){
+    run += d[tau];
+    cm[tau] = run === 0 ? 1 : d[tau] * tau / run;
+  }
+  const threshold = 0.15;
+  let tauEst = -1;
+  for (let tau = Math.max(2, minTau); tau <= maxTau; tau++){
+    if (cm[tau] < threshold){
+      while (tau + 1 <= maxTau && cm[tau + 1] < cm[tau]) tau++;
+      tauEst = tau;
+      break;
+    }
+  }
+  if (tauEst < 0) return { freq: null, clarity: 0, rms };
+
+  let t = tauEst;
+  if (tauEst > 1 && tauEst < maxTau){
+    const a = cm[tauEst - 1], b = cm[tauEst], c = cm[tauEst + 1];
+    const den = a - 2 * b + c;
+    if (den !== 0) t = tauEst + (a - c) / (2 * den);
+  }
+  return { freq: sr / t, clarity: 1 - cm[tauEst], rms };
+}
+
+function freqToNote(f){
+  const midi = 69 + 12 * Math.log2(f / 440);
+  const r = Math.round(midi);
+  return {
+    midi: r,
+    name: NOTE[((r % 12) + 12) % 12],
+    octave: Math.floor(r / 12) - 1,
+    cents: Math.round((midi - r) * 100)
+  };
+}
+// END CORE
+
+const STRINGS = [
+  { n: 'E', o: 2, f: 82.41 }, { n: 'A', o: 2, f: 110.00 }, { n: 'D', o: 3, f: 146.83 },
+  { n: 'G', o: 3, f: 196.00 }, { n: 'B', o: 3, f: 246.94 }, { n: 'E', o: 4, f: 329.63 }
+];
+
+const $ = id => document.getElementById(id);
+const els = {
+  micBtn: $('micBtn'), msg: $('msg'), note: $('note'), noteName: $('noteName'), noteOct: $('noteOct'),
+  freq: $('freq'), needle: $('needle'), verdict: $('verdict'), strings: $('strings'), dk: $('dk'),
+  time: $('time'), playDot: $('playDot'), playTxt: $('playTxt'), resetBtn: $('resetBtn'),
+  bpm: $('bpm'), bpmVal: $('bpmVal'), bpmMinus: $('bpmMinus'), bpmPlus: $('bpmPlus'),
+  metroBtn: $('metroBtn'), beats: $('beats'), dbg: $('dbg')
+};
+
+function label(name){
+  if (!els.dk.checked) return name;
+  if (name === 'B') return 'H';
+  if (name === 'A#') return 'B';
+  return name;
+}
+
+/* ---------- Streng-felter ---------- */
+const chips = STRINGS.map(s => {
+  const c = document.createElement('div');
+  c.className = 'chip';
+  c.innerHTML = '<b></b><span></span>';
+  els.strings.appendChild(c);
+  return c;
+});
+function renderChips(){
+  STRINGS.forEach((s, i) => {
+    const nm = label(s.n);
+    chips[i].querySelector('b').textContent = i === 5 ? nm.toLowerCase() : nm;
+    chips[i].querySelector('span').textContent = s.f.toFixed(1).replace('.', ',') + ' Hz';
+  });
+}
+els.dk.addEventListener('change', () => { renderChips(); lastShown = null; });
+renderChips();
+
+/* ---------- Lyd ---------- */
+let ac = null;
+function ensureCtx(){
+  if (!ac){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ac = new AC();
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+
+/* ---------- Mikrofon og tonegenkendelse ---------- */
+let stream = null, source = null, analyser = null, buf = null, loop = null;
+let recent = [], lastHit = 0, lastTick = 0, active = 0, lastShown = null;
+
+function showMsg(text, isErr){
+  els.msg.textContent = text;
+  els.msg.className = 'msg show' + (isErr ? ' err' : '');
+}
+function hideMsg(){ els.msg.className = 'msg'; }
+
+function median(a){ const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; }
+
+function fmtTime(sec){
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+function setIdle(){
+  els.note.classList.add('dim');
+  els.playDot.classList.remove('on');
+  els.needle.style.left = '50%';
+  els.needle.style.background = 'var(--muted)';
+  els.verdict.textContent = '';
+  chips.forEach(c => c.classList.remove('hit'));
+}
+
+function showNote(f){
+  const nn = freqToNote(f);
+  els.note.classList.remove('dim');
+  els.noteName.textContent = label(nn.name);
+  els.noteOct.textContent = nn.octave;
+  els.freq.textContent = f.toFixed(1).replace('.', ',') + ' Hz';
+  const c = Math.max(-50, Math.min(50, nn.cents));
+  els.needle.style.left = (50 + c) + '%';
+  const a = Math.abs(nn.cents);
+  els.needle.style.background = a <= 10 ? 'var(--good)' : a <= 25 ? 'var(--warn)' : 'var(--bad)';
+  els.verdict.textContent = a <= 10 ? 'Ramt' : nn.cents < 0 ? 'Lidt for lav' : 'Lidt for høj';
+
+  let best = -1, bestDiff = 999;
+  STRINGS.forEach((s, i) => {
+    const diff = Math.abs(1200 * Math.log2(f / s.f));
+    if (diff < bestDiff){ bestDiff = diff; best = i; }
+  });
+  chips.forEach((ch, i) => ch.classList.toggle('hit', i === best && bestDiff <= 50));
+}
+
+function tick(){
+  analyser.getFloatTimeDomainData(buf);
+  const r = detectPitch(buf, ac.sampleRate);
+  const now = performance.now();
+  const dt = Math.min((now - lastTick) / 1000, 0.25);
+  lastTick = now;
+  els.dbg.textContent = 'Samplerate ' + ac.sampleRate + ' Hz · niveau ' + r.rms.toFixed(3) + ' · sikkerhed ' + r.clarity.toFixed(2);
+
+  const ok = r.freq && r.clarity >= 0.8 && r.freq >= 70 && r.freq <= 1000;
+  if (ok){
+    recent.push(r.freq);
+    if (recent.length > 5) recent.shift();
+    showNote(median(recent));
+    lastHit = now;
+    active += dt;
+    els.playDot.classList.add('on');
+    els.playTxt.textContent = 'Spiller nu';
+  } else if (now - lastHit > 500){
+    recent = [];
+    setIdle();
+    els.freq.textContent = 'Spil en enkelt streng';
+    els.noteName.textContent = '–';
+    els.noteOct.textContent = '';
+    els.playTxt.textContent = 'Tæller kun, mens der spilles';
+  }
+  els.time.textContent = fmtTime(active);
+}
+
+async function startMic(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showMsg('Mikrofonen er ikke tilgængelig her. Siden skal åbnes via en https-adresse i Safari for at kunne lytte.', true);
+    return;
+  }
+  try{
+    ensureCtx();
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+  } catch (e){
+    const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    showMsg(denied
+      ? 'Mikrofonen er ikke tilladt. Tillad den for siden i Safari og tryk Start lytning igen.'
+      : 'Kunne ikke starte mikrofonen (' + (e && e.name ? e.name : 'ukendt fejl') + ').', true);
+    return;
+  }
+  hideMsg();
+  source = ac.createMediaStreamSource(stream);
+  analyser = ac.createAnalyser();
+  analyser.fftSize = 4096;
+  analyser.smoothingTimeConstant = 0;
+  buf = new Float32Array(analyser.fftSize);
+  source.connect(analyser);
+  lastTick = performance.now();
+  loop = setInterval(tick, 60);
+  els.micBtn.textContent = 'Stop lytning';
+  els.micBtn.classList.remove('primary');
+}
+
+function stopMic(){
+  clearInterval(loop); loop = null;
+  if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+  if (source){ source.disconnect(); source = null; }
+  setIdle();
+  els.noteName.textContent = '–';
+  els.noteOct.textContent = '';
+  els.freq.textContent = 'Spil en enkelt streng';
+  els.micBtn.textContent = 'Start lytning';
+  els.micBtn.classList.add('primary');
+}
+
+els.micBtn.addEventListener('click', () => { loop ? stopMic() : startMic(); });
+els.resetBtn.addEventListener('click', () => { active = 0; els.time.textContent = fmtTime(0); });
+
+/* ---------- Metronom ---------- */
+let bpm = 80, mOn = false, nextT = 0, beatNo = 0, mTimer = null;
+for (let i = 0; i < 4; i++){
+  const d = document.createElement('div');
+  d.className = 'beat' + (i === 0 ? ' accent' : '');
+  els.beats.appendChild(d);
+}
+function setBpm(v){
+  bpm = Math.max(40, Math.min(200, Math.round(v)));
+  els.bpm.value = bpm;
+  els.bpmVal.textContent = bpm;
+}
+els.bpm.addEventListener('input', () => setBpm(Number(els.bpm.value)));
+els.bpmMinus.addEventListener('click', () => setBpm(bpm - 2));
+els.bpmPlus.addEventListener('click', () => setBpm(bpm + 2));
+
+function clickAt(t, accent){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = accent ? 1500 : 1000;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(accent ? 0.6 : 0.35, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + 0.06);
+}
+function flash(i){
+  const dots = els.beats.children;
+  for (let k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === i);
+}
+function schedule(){
+  while (nextT < ac.currentTime + 0.12){
+    const b = beatNo % 4;
+    clickAt(nextT, b === 0);
+    setTimeout(() => { if (mOn) flash(b); }, Math.max(0, (nextT - ac.currentTime) * 1000));
+    nextT += 60 / bpm;
+    beatNo++;
+  }
+}
+function startMetro(){
+  ensureCtx();
+  mOn = true; beatNo = 0; nextT = ac.currentTime + 0.05;
+  mTimer = setInterval(schedule, 25);
+  els.metroBtn.textContent = 'Stop metronom';
+  els.metroBtn.classList.remove('primary');
+}
+function stopMetro(){
+  mOn = false; clearInterval(mTimer); mTimer = null;
+  flash(-1);
+  els.metroBtn.textContent = 'Start metronom';
+  els.metroBtn.classList.add('primary');
+}
+els.metroBtn.addEventListener('click', () => { mOn ? stopMetro() : startMetro(); });
+
+if (!window.isSecureContext){
+  showMsg('Siden er ikke åbnet via en sikker adresse (https), så iPad\'ens mikrofon bliver ikke tilladt. Metronomen virker stadig.', true);
+}
+})();
+</script>
+</body>
+</html>
