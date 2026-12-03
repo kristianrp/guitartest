@@ -7,122 +7,259 @@
 <title>Guitar-træner</title>
 <style>
 :root{
-  --bg:#f7f3ea; --card:#fffdf8; --fg:#1f2a2a; --muted:#66706c; --line:#e2dccb;
-  --accent:#1f7a66; --on-accent:#ffffff; --warn:#e0a02e; --bad:#cf5a4a; --good:#2e9b63;
-  --l0:#d9534f; --l1:#e8913a; --l2:#d9b52e; --l3:#4cae6a; --l4:#3b8fd4; --l5:#8e5bd0;
-  --stage:#1c2523; --stage-fg:#f3efe4;
+  --bg:#fbf5ec; --bg2:#f5e9d8; --card:#ffffff; --fg:#2b221c; --muted:#7c6f64; --line:#ecdfcd;
+  --accent:#d9481f; --accent-dk:#a93512; --on-accent:#ffffff;
+  --gold:#f4b232; --good:#2f9a5f; --good-dk:#22744a; --warn:#e2901c; --bad:#cf4b3d;
+  --l0:#d93b40; --l1:#ef8a2b; --l2:#cf9a0e; --l3:#278049; --l4:#2f6fd6; --l5:#8d57d6;
+  /* Tekst oven på strengfarven: mørk på orange og gul, ellers hvid (mindst 4,5:1). */
+  --o0:#fff; --o1:#2b221c; --o2:#2b221c; --o3:#fff; --o4:#fff; --o5:#fff;
+  --shadow:0 1px 2px rgba(60,35,10,.06), 0 6px 20px rgba(60,35,10,.07);
+  --shadow-lg:0 2px 4px rgba(60,35,10,.08), 0 16px 40px rgba(60,35,10,.12);
+  --r:22px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#121715; --card:#1c2320; --fg:#efece3; --muted:#9aa39e; --line:#303a36;
-    --accent:#5cc4a6; --on-accent:#0d1512; --warn:#e8b04a; --bad:#e8786a; --good:#5ec98a;
-    --stage:#0c110f; --stage-fg:#f3efe4;
+    --bg:#17120e; --bg2:#1e1712; --card:#241c16; --fg:#f6ece0; --muted:#ab9d90; --line:#3a2f27;
+    --accent:#ff7448; --accent-dk:#c4502a; --on-accent:#1d0e07;
+    --gold:#f6bd47; --good:#52c486; --good-dk:#2f8a5a; --warn:#f0a63a; --bad:#ef7564;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    --shadow-lg:0 2px 6px rgba(0,0,0,.35), 0 18px 44px rgba(0,0,0,.4);
     color-scheme: dark;
   }
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+html{background:var(--bg)}
 body{
-  background:var(--bg);color:var(--fg);
+  background:radial-gradient(1200px 600px at 85% -10%, var(--bg2), transparent 70%), var(--bg);
+  color:var(--fg);
   font:18px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  -webkit-user-select:none;user-select:none;touch-action:manipulation;
-  padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
-  display:flex;flex-direction:column;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;
 }
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-header h1{font-size:1.5rem;margin:0;flex:1;min-width:0}
-.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-variant-numeric:tabular-nums}
-.pill.open{background:var(--accent);color:var(--on-accent);border-color:transparent}
+h1,h2,h3{letter-spacing:-.01em}
+
+/* ---------- Top ---------- */
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0;margin:0;font-size:1.55rem;font-weight:800}
+.brand svg{width:40px;height:40px;flex:none;filter:drop-shadow(0 3px 6px rgba(217,72,31,.3))}
+.pill{background:var(--card);border-radius:999px;padding:9px 16px;font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums;box-shadow:var(--shadow);white-space:nowrap}
+.pill.open{background:var(--gold);color:#3a2500}
+
+/* ---------- Knapper ---------- */
 button{
-  font:inherit;font-weight:700;min-height:52px;padding:0 22px;border-radius:14px;border:1px solid var(--line);
+  font:inherit;font-weight:800;min-height:54px;padding:0 22px;border-radius:16px;border:0;
   background:var(--card);color:var(--fg);cursor:pointer;touch-action:manipulation;
+  box-shadow:0 0 0 1.5px var(--line) inset, 0 3px 0 var(--line);
+  transition:transform .08s, box-shadow .08s, filter .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
 }
-button.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
-button.small{min-height:44px;padding:0 16px;font-size:.95rem}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 0 0 1.5px var(--line) inset, 0 1px 0 var(--line)}
+button.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-dk)}
+button.primary:active:not(:disabled){box-shadow:0 2px 0 var(--accent-dk)}
+button.good{background:var(--good);color:#fff;box-shadow:0 4px 0 var(--good-dk)}
+button.small{min-height:46px;padding:0 16px;font-size:.95rem;border-radius:14px}
+button:disabled{opacity:.4;cursor:default}
+button svg{width:20px;height:20px;flex:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (hover:hover){button:hover:not(:disabled){filter:brightness(1.04)}}
+
 main{flex:1;min-height:0;display:flex;flex-direction:column}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
-.card h3{margin:0 0 2px;font-size:1.25rem}
-.card .sub{color:var(--muted);margin:0 0 12px;font-size:.95rem}
+.card{background:var(--card);border-radius:var(--r);padding:20px;min-width:0;box-shadow:var(--shadow)}
+.card h3{margin:0 0 2px;font-size:1.2rem}
+.card .sub{color:var(--muted);margin:0;font-size:.92rem}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.banner{border-radius:18px;padding:16px 18px;margin-bottom:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line)}
-.banner.ok{background:var(--accent);color:var(--on-accent);border-color:transparent}
-.bar{flex:1;min-width:160px;height:16px;border-radius:8px;background:var(--line);overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--accent);width:0}
-.banner.ok .bar{background:rgba(255,255,255,.3)}
-.banner.ok .bar>i{background:#fff}
-.practice{display:grid;gap:14px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);flex:1;min-height:0}
+.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+
+/* ---------- Forside: dagens øvelse ---------- */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;margin-bottom:18px;padding:20px 24px}
+.hero h2{margin:2px 0 4px;font-size:1.5rem;line-height:1.15}
+.hero p{margin:0;color:var(--muted)}
+.ring{width:118px;height:118px;display:block}
+.ring .trk{stroke:var(--line)}
+.ring .val{stroke:var(--accent);transition:stroke-dashoffset .6s}
+.hero.ok .ring .val{stroke:var(--gold)}
+.ring .t1{font-size:26px;font-weight:800;fill:var(--fg);font-variant-numeric:tabular-nums}
+.ring .t2{font-size:12px;font-weight:700;fill:var(--muted)}
+.hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.week{display:flex;gap:7px}
+.wk{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;font-weight:800;color:var(--muted)}
+.wk i{display:block;width:26px;height:26px;border-radius:50%;background:var(--line)}
+.wk.some i{background:linear-gradient(to top,var(--gold) 50%,var(--line) 50%)}
+.wk.done i{background:var(--gold);box-shadow:0 2px 0 #c88a10}
+.wk.done i::after{content:"✓";display:block;text-align:center;line-height:26px;color:#5a3a00;font-style:normal;font-size:.8rem}
+.wk.today span{color:var(--fg)}
+.wk.today i{outline:2.5px solid var(--fg);outline-offset:2px}
+.streak{display:flex;align-items:center;gap:6px;font-weight:800;font-size:1rem;white-space:nowrap}
+.streak svg{width:22px;height:22px}
+@media (max-width:760px){.hero{grid-template-columns:auto 1fr}.hero-side{grid-column:1/-1;align-items:flex-start;flex-direction:row;justify-content:space-between;flex-wrap:wrap}}
+
+/* ---------- Forside: sange ---------- */
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:4px 2px 10px}
+.sec-h h2{margin:0;font-size:1.2rem}
+.sec-h span{color:var(--muted);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.song{display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.song::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.song-top{display:flex;gap:14px;align-items:center}
+.song-ic{width:56px;height:56px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:1.9rem;
+  background:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.song-meta{min-width:0}
+.song-meta h3{font-size:1.15rem;line-height:1.2}
+.song-tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:28px}
+.tag{font-size:.78rem;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--bg2);color:var(--muted)}
+.tag.let{background:#e3f2e9;background:color-mix(in srgb,var(--good) 16%,var(--card));color:var(--good-dk)}
+.tag.mellem{background:#fbecd6;background:color-mix(in srgb,var(--warn) 18%,var(--card));color:#8a5300}
+@media (prefers-color-scheme: dark){.tag.mellem{color:var(--warn)}.tag.let{color:var(--good)}.tag.let,.tag.mellem{background:var(--bg2)}}
+.starrow{color:var(--gold);font-size:1.05rem;letter-spacing:1px}
+.starrow .off{color:var(--line)}
+.pts{font-size:.82rem;color:var(--muted);font-weight:700}
+.song .row{margin-top:auto}
+.song .row button{flex:1}
+.song.empty{background:transparent;box-shadow:none;border:2px dashed var(--line)}
+.song.empty::before{display:none}
+.song.empty .song-ic{filter:grayscale(.4);opacity:.75}
+.empty-msg{margin:auto 0 0;color:var(--muted);font-size:.88rem;font-weight:600}
+.foot{margin:16px 2px 0;color:var(--muted);font-size:.88rem}
+
+/* ---------- Øvemodus ---------- */
+.practice{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);flex:1;min-height:0}
 @media (max-width:820px){.practice{grid-template-columns:1fr}}
-.big{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.target{font-size:clamp(6rem,18vw,10rem);font-weight:800;line-height:1;min-width:1.2ch;text-align:center}
+.title-row{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.title-row h2{margin:0;flex:1;min-width:0;font-size:1.35rem}
+.big{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.target{width:150px;height:150px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:5.6rem;font-weight:800;line-height:1;color:var(--on,#fff);
+  background:var(--c,var(--muted));box-shadow:inset 0 -8px 0 rgba(0,0,0,.14), 0 10px 26px -8px var(--c,rgba(0,0,0,.3));
+  transition:background .2s, transform .2s}
+.target.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.1)}}
 .hint{flex:1;min-width:200px}
-.hint b{font-size:1.2rem}
-.hint p{margin:2px 0;color:var(--muted)}
-svg.fret{width:100%;max-width:520px;height:auto;display:block}
-svg.fret .fs{stroke:var(--muted);stroke-width:1.5}
-svg.fret .fs.on{stroke:var(--fg);stroke-width:3}
-svg.fret .fl{stroke:var(--line);stroke-width:2}
-svg.fret .nut{stroke:var(--fg);stroke-width:5}
-svg.fret .dot{fill:var(--accent)}
-svg.fret .open{fill:none;stroke:var(--accent);stroke-width:4}
-svg.fret text{fill:var(--muted);font-size:11px;text-anchor:middle}
-svg.fret text.dn{fill:var(--on-accent);font-weight:700;font-size:12px}
-svg.fret text.sl{font-weight:700;font-size:14px}
-svg.fret text.sl.on{fill:var(--accent);font-size:17px}
-.strrow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0 6px}
-.sc{border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;min-width:0}
-.sc b{display:block;font-size:1.5rem;line-height:1.2}
-.sc span{display:block;font-size:.8rem;color:var(--muted);min-height:1.2em}
-.sc.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.sc.on span{color:var(--on-accent);font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:auto;max-height:50vh}
-.chip{min-width:42px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);text-align:center;font-weight:700;font-size:.95rem}
-.chip.done{background:var(--accent);color:var(--on-accent);border-color:transparent;opacity:.55}
-.chip.now{border:3px solid var(--accent);transform:scale(1.15)}
-.status{min-height:2.6em}
-.status.good{color:var(--good);font-weight:700}
-.level{height:12px;border-radius:6px;background:var(--line);margin:10px 0;overflow:hidden}
-.level>i{display:block;height:100%;width:0;background:var(--muted);transition:width .06s}
-.level.hot>i{background:var(--accent)}
-.title-row{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.title-row h2{margin:0;flex:1;min-width:0;font-size:1.4rem}
-.stagewrap{position:relative;flex:1;min-height:360px;border-radius:18px;overflow:hidden;background:var(--stage)}
+.hint b{font-size:1.5rem;display:block;margin-bottom:2px}
+.hint p{margin:2px 0;color:var(--muted);font-size:1.05rem}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px;max-width:260px}
+.prog>i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+.strrow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0 10px}
+.sc{border-radius:14px;padding:9px 2px 7px;text-align:center;min-width:0;background:var(--bg2);box-shadow:inset 0 -4px 0 var(--c,var(--line));transition:background .15s, transform .15s}
+.sc b{display:block;font-size:1.45rem;line-height:1.2;color:var(--c,var(--fg))}
+.sc span{display:block;font-size:.76rem;color:var(--muted);min-height:1.2em;font-weight:700}
+.sc.on{background:var(--c);transform:translateY(-3px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.16), 0 8px 18px -8px var(--c)}
+.sc.on b,.sc.on span{color:var(--on,#fff)}
+.sc.good{background:var(--good-dk);--c:var(--good-dk)}
+.sc.good b,.sc.good span{color:#fff}
+.sc.tuned:not(.on):not(.good){background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.sc.tuned b::after{content:" ✓";font-size:.85rem;color:var(--good)}
+.sc.good.tuned b::after,.sc.on.tuned b::after{color:#fff}
+svg.fret{width:100%;max-width:560px;height:auto;display:block;margin-top:6px}
+svg.fret text{font-family:inherit;text-anchor:middle}
+svg.fret .fn{fill:var(--muted);font-size:11px;font-weight:700}
+svg.fret .sl{font-size:13px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:auto;max-height:46vh;padding:4px}
+.chip{min-width:40px;padding:6px 8px;border-radius:10px;text-align:center;font-weight:800;font-size:.92rem;background:var(--bg2);color:var(--fg);box-shadow:inset 0 -3px 0 var(--c,var(--line))}
+.chip.done{background:var(--c,var(--good));color:var(--on,#fff);opacity:.45;box-shadow:none}
+.chip.now{background:var(--c,var(--accent));color:var(--on,#fff);transform:scale(1.18);box-shadow:0 4px 12px -4px var(--c,var(--accent))}
+.status{min-height:2.6em;font-weight:700;color:var(--muted);margin-top:6px}
+.status.good{color:var(--good)}
+.level{height:10px;border-radius:5px;background:var(--line);margin:14px 0 6px;overflow:hidden}
+.level>i{display:block;height:100%;width:0;background:var(--muted);transition:width .06s;border-radius:5px}
+.level.hot>i{background:linear-gradient(90deg,var(--l3),var(--l2),var(--l1))}
+.lvl-lbl{font-size:.78rem;color:var(--muted);font-weight:700}
+.micbtn{margin-top:14px}
+
+/* ---------- Spil ---------- */
+.stagewrap{position:relative;flex:1;min-height:360px;border-radius:var(--r);overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 0%, #3b2a6b 0%, #211843 45%, #130e28 100%);box-shadow:var(--shadow-lg)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,14,12,.78);color:var(--stage-fg);text-align:center;padding:24px}
-.overlay h2{margin:0;font-size:2rem}
-.stars{font-size:3rem;letter-spacing:.2em}
-.hud{position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;color:var(--stage-fg);font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 3px #000}
-.gamerow{display:flex;gap:14px;flex:1;min-height:0}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:rgba(16,10,34,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;text-align:center;padding:24px}
+.overlay h2{margin:0;font-size:2.3rem}
+.ov-ic{font-size:3.6rem;line-height:1;filter:drop-shadow(0 6px 16px rgba(0,0,0,.4))}
+.overlay p{margin:0;opacity:.85}
+.overlay .stars{font-size:3.4rem;letter-spacing:.15em;color:var(--gold);text-shadow:0 4px 18px rgba(244,178,50,.5)}
+.overlay .stars .off{color:rgba(255,255,255,.2);text-shadow:none}
+.overlay .stars span{display:inline-block;animation:starIn .5s both}
+.overlay .stars span:nth-child(2){animation-delay:.15s}.overlay .stars span:nth-child(3){animation-delay:.3s}
+@keyframes starIn{from{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.25)}}
+.overlay button:not(.primary){background:rgba(255,255,255,.12);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.25) inset, 0 3px 0 rgba(0,0,0,.3)}
+.hud{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;pointer-events:none}
+.hud span{color:#fff;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);padding:6px 14px;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.hud span:empty{display:none}
+.gamerow{display:flex;gap:16px;flex:1;min-height:0}
 .gamerow .stagewrap{flex:1;min-width:0}
 .gside{width:340px;flex:none;align-self:flex-start}
-.gside .gnote{display:flex;align-items:center;gap:14px;margin-bottom:6px}
-.gside .gbig{font-size:5rem;font-weight:800;line-height:1}
+.gside h3{margin-bottom:12px}
+.gside .gnote{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.gside .gbig{width:96px;height:96px;font-size:3.4rem}
 .gside p{margin:2px 0;color:var(--muted)}
 @media (max-width:900px){.gamerow{flex-direction:column}.gside{width:auto;align-self:stretch}}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:20}
-.panel{background:var(--card);border-radius:20px;padding:22px;max-width:640px;width:100%;border:1px solid var(--line)}
+
+/* ---------- Stemmeapparat ---------- */
+.tuner{max-width:780px;width:100%;margin:0 auto}
+.tuner .big{justify-content:center;text-align:left}
+.tuner .target.idle{--c:var(--line);color:var(--muted);text-shadow:none;box-shadow:none}
+.tuner .target.good{--c:var(--good);--on:#fff}
+.gauge{width:100%;max-width:440px;display:block;margin:8px auto 0}
+.gauge .arc{stroke:var(--line)}
+.gauge .zone{stroke:var(--good)}
+.gauge .tick{stroke:var(--muted);opacity:.5}
+.gauge text{fill:var(--muted);font-size:12px;font-weight:800;text-anchor:middle;font-family:inherit}
+.gauge .needle{transform-box:view-box;transform-origin:150px 150px;transition:transform .15s ease-out}
+.gauge .needle line{stroke:var(--fg);stroke-width:5;stroke-linecap:round}
+.gauge .needle.good line{stroke:var(--good)}
+.gauge .needle.off line{stroke:var(--warn)}
+.gauge .hub{fill:var(--fg)}
+.tmsg{font-size:1.45rem;font-weight:800;min-height:2.2em;line-height:1.2}
+.tmsg.good{color:var(--good)}
+
+/* ---------- Paneler ---------- */
+.scrim{position:fixed;inset:0;background:rgba(30,18,8,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:20}
+.panel{background:var(--card);border-radius:26px;padding:24px;max-width:660px;width:100%;box-shadow:var(--shadow-lg)}
 .panel h2{margin:0 0 12px}
-.panel label{display:block;margin:12px 0 4px;font-weight:700}
+.panel hr{border:0;border-top:1.5px solid var(--line);margin:22px 0}
+.panel label{display:block;margin:14px 0 6px;font-weight:800}
 .panel input[type=number],.panel input[type=text],.panel select,.panel textarea{
-  width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);-webkit-user-select:text;user-select:text}
-.panel textarea{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:.95rem}
-.panel .chk{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
-.panel input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+  width:100%;font:inherit;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);-webkit-user-select:text;user-select:text}
+.panel textarea{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:.92rem}
+.panel .chk{display:flex;gap:12px;align-items:center;font-weight:600;min-height:44px}
+.panel input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);flex:none}
 .note-sm{color:var(--muted);font-size:.9rem;margin:6px 0}
-.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:700;z-index:30;max-width:90vw;text-align:center}
-.micbtn{margin-top:6px}
+.panel input.goal-in{width:90px;text-align:center}
+.stats{display:grid;gap:6px}
+.st-row{display:grid;grid-template-columns:5.5em 8em 1fr;gap:10px;align-items:baseline;padding:8px 12px;border-radius:12px;background:var(--bg)}
+.st-row .note-sm{margin:0}
+.pinpanel{max-width:380px;text-align:center;margin-top:6vh}
+.pinpanel .lockic{width:56px;height:56px;margin:0 auto 6px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent)}
+.pinpanel .lockic svg{width:28px;height:28px}
+.pindots{display:flex;gap:16px;justify-content:center;margin:18px 0}
+.pindots i{width:18px;height:18px;border-radius:50%;background:var(--line);display:block;transition:background .1s, transform .1s}
+.pindots i.on{background:var(--accent);transform:scale(1.15)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.keypad button{min-height:64px;font-size:1.6rem;padding:0}
+.keypad button.small{font-size:1rem}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:13px 22px;border-radius:16px;font-weight:800;z-index:30;max-width:90vw;text-align:center;box-shadow:var(--shadow-lg);animation:toastIn .25s}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}}
 .err{color:var(--bad);font-weight:700}
-.foot{margin-top:10px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1 id="brand">Guitar-træner</h1>
+  <h1 id="brand" class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="pickg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6b13a"/><stop offset="1" stop-color="#d9481f"/></linearGradient></defs>
+      <path d="M20 2.5c10.5 0 17.5 5 17.5 12.5 0 10.5-11 21-17.5 23.5C13.5 36 2.5 25.5 2.5 15 2.5 7.5 9.5 2.5 20 2.5z" fill="url(#pickg)"/>
+      <path d="M23.5 9v13.2a4.2 4.2 0 1 1-2.2-3.7V12.6l-6 1.6v10.6a4.2 4.2 0 1 1-2.2-3.7V12.4z" fill="#fff" transform="translate(1.6 .5) scale(.92)"/>
+    </svg>
+    Guitar-træner
+  </h1>
   <span class="pill" id="todayPill">Øvet i dag 0:00</span>
-  <button class="small" id="parentBtn" type="button">Forældre</button>
+  <button class="small" id="tuneBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 3v8a3 3 0 0 0 6 0V3M12 14v7"/></svg>Stem guitaren</button>
+  <button class="small" id="parentBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Forældre</button>
 </header>
 <main id="app"></main>
 
@@ -196,14 +333,34 @@ function freqToNote(f){
    Tilstand og lagring
    ========================================================= */
 const STORE_KEY = 'guitartraener.v1';
-const state = { goalMin: 5, days: {}, over: {}, custom: [], best: {}, dk: true, agc: false, forceDay: '' };
+const state = { goalMin: 5, days: {}, over: {}, custom: [], best: {}, dk: true, agc: false, forceDay: '', pin: '', lastBackup: '', stars: {}, open: {} };
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s) Object.assign(state, s); } catch (e) {}
 }
 function save(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
 }
-function todayKey(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function dayKeyOf(d){ return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function todayKey(){ return dayKeyOf(new Date()); }
+function dayDone(k){ return (state.days[k] || 0) >= goalSec(); }
+// Dage i træk, hvor dagens øvetid blev nået. I dag tæller med, hvis den er nået; ellers tælles fra i går.
+function streak(){
+  const d = new Date();
+  if (!dayDone(dayKeyOf(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (n < 3650 && dayDone(dayKeyOf(d))){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function lastWeek(){
+  const out = [], d = new Date();
+  d.setDate(d.getDate() - 6);
+  for (let i = 0; i < 7; i++){
+    const k = dayKeyOf(d);
+    out.push({ wd: d.getDay(), sec: state.days[k] || 0, done: dayDone(k), today: i === 6 });
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
 function todaySec(){ return state.days[todayKey()] || 0; }
 function goalSec(){ return Math.max(1, state.goalMin) * 60; }
 function unlocked(){ return todaySec() >= goalSec() || state.forceDay === todayKey(); }
@@ -233,7 +390,8 @@ function matches(target, got){ return got === target || Math.abs(got - target) =
 
 function parseNotes(str){
   const out = [];
-  for (const tok of String(str || '').split(/[\s,]+/)){
+  // »E4:1,5« er dansk for 1.5 slag. Kommaer mellem toner skiller stadig tonerne ad.
+  for (const tok of String(str || '').replace(/(:\d*),(\d)/g, '$1.$2').split(/[\s,]+/)){
     if (!tok) continue;
     const m = tok.match(/^([A-GHa-gh])([#b]?)(\d)(?::(\d*\.?\d+))?$/);
     if (!m) continue;
@@ -242,7 +400,9 @@ function parseNotes(str){
     const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[L];
     let semi = base + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
     const midi = 12 * (Number(m[3]) + 1) + semi;
-    out.push({ midi, dur: m[4] ? Number(m[4]) : 1 });
+    const dur = m[4] ? Number(m[4]) : 1;
+    if (!(dur > 0)) continue;
+    out.push({ midi, dur });
   }
   return out;
 }
@@ -251,17 +411,31 @@ function midiToToken(m, dur){
   return n + o + (dur && dur !== 1 ? ':' + dur : '');
 }
 
-// De to melodier nedenfor er gamle, frie melodier. De to andre sange får deres noder optaget af en voksen.
+// Melodierne med noder er gamle, frie melodier. Sange med tomme noder er beskyttede: en voksen optager dem selv.
 const BUILTIN = [
-  { id: 'bjaeldeklang', title: 'Bjældeklang', sub: 'Omkvædet', bpm: 90,
-    notes: 'E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2' },
-  { id: 'mesterjakob', title: 'Mester Jakob', sub: 'Til at varme op', bpm: 100,
+  { id: 'blinkestjerne', title: 'Blinke lille stjerne', icon: '⭐', level: 'Let', sub: '', bpm: 90,
+    notes: 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2' },
+  { id: 'mesterjakob', title: 'Mester Jakob', icon: '😴', level: 'Let', sub: 'Til at varme op', bpm: 100,
     notes: 'C4:1 D4:1 E4:1 C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 F4:1 G4:2 E4:1 F4:1 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 C4:1 G3:1 C4:2 C4:1 G3:1 C4:2' },
-  { id: 'mariehoenen', title: 'Mariehønen Evigglad', sub: 'Optag melodien under Forældre', bpm: 90, notes: '' },
-  { id: 'tusindfarver', title: 'Tusind farver', sub: 'Seeback · optag melodien under Forældre', bpm: 90, notes: '' }
+  { id: 'edderkop', title: 'Lille Peter Edderkop', icon: '🕷️', level: 'Let', sub: '', bpm: 90,
+    notes: 'G3:.5 C4:1 C4:.5 C4:1 D4:.5 E4:1.5 E4:1 D4:.5 C4:1 D4:.5 E4:1 C4:2 ' +
+           'E4:1.5 E4:1 F4:.5 G4:3 G4:1 F4:.5 E4:1 F4:.5 G4:1 E4:2 ' +
+           'C4:1.5 C4:1 D4:.5 E4:3 E4:1 D4:.5 C4:1 D4:.5 E4:1 C4:2 ' +
+           'G3:1 G3:.5 C4:1 C4:.5 C4:1 D4:.5 E4:1.5 E4:1 D4:.5 C4:1 D4:.5 E4:1 C4:3' },
+  { id: 'bjaeldeklang', title: 'Bjældeklang', icon: '🔔', level: 'Mellem', sub: 'Omkvædet', bpm: 90,
+    notes: 'E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2' },
+  { id: 'mariehoenen', title: 'Mariehønen Evigglad', icon: '🐞', sub: 'Optag melodien under Forældre', bpm: 90, notes: '' },
+  { id: 'tusindfarver', title: 'Tusind farver', icon: '🌈', sub: 'Seeback · optag melodien under Forældre', bpm: 90, notes: '' },
+  { id: 'hvadskalverden', title: 'Hvad skal verden med sådan en som mig', icon: '🌍', sub: 'Optag melodien under Forældre', bpm: 90, notes: '' },
+  { id: 'thunderstruck', title: 'Thunderstruck', icon: '⚡', sub: 'AC/DC · optag riffet under Forældre', bpm: 90, notes: '' }
 ];
 function allSongs(){
-  const list = BUILTIN.map(s => Object.assign({}, s, state.over[s.id] || {}));
+  const list = BUILTIN.map(s => {
+    const o = Object.assign({}, s, state.over[s.id] || {});
+    // Når en tom plads har fået noder, skal der ikke længere stå "optag ... under Forældre".
+    if (!s.notes && o.notes && o.notes.trim()) o.sub = s.sub.replace(/(^|\s·\s)[Oo]ptag [^·]*$/, '');
+    return o;
+  });
   return list.concat(state.custom.map(c => Object.assign({}, c)));
 }
 
@@ -270,11 +444,17 @@ function allSongs(){
    ========================================================= */
 const mic = {
   ctx: null, stream: null, source: null, analyser: null, buf: null, timer: null,
-  running: false, rms: 0, clarity: 0, lastSound: 0,
+  running: false, rms: 0, clarity: 0, lastSound: 0, deafUntil: 0,
   noteSubs: new Set(), tickSubs: new Set(), stateSubs: new Set(),
   recent: [], cand: null, candN: 0, armed: true, lastEmit: -99, lastOk: 0, prevRms: 0, minRms: 1, lastTick: 0,
 
-  async start(){
+  // Et dobbelttryk på Start lytning må ikke starte to mikrofoner: samtidige kald deler samme løfte.
+  start(){
+    if (this.running) return Promise.resolve();
+    if (!this.starting) this.starting = this._start().finally(() => { this.starting = null; });
+    return this.starting;
+  },
+  async _start(){
     if (this.running) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       throw new Error('Mikrofonen kræver en sikker adresse (https). Åbn siden via din github.io-adresse.');
@@ -321,6 +501,8 @@ const mic = {
     const now = performance.now();
     const dt = Math.min((now - this.lastTick) / 1000, 0.25);
     this.lastTick = now;
+    // Under afspilning skal mikrofonen ikke høre iPad'ens egen højttaler.
+    if (this.deafUntil > now){ this.cand = null; this.candN = 0; this.armed = true; this.recent = []; this.rms = 0; return; }
     this.rms = r.rms; this.clarity = r.clarity;
     if (r.rms >= RMS_GATE * 2) this.lastSound = now;
 
@@ -415,68 +597,139 @@ function updatePill(){
   pill.classList.toggle('open', u);
 }
 let saveTimer = 0;
+// Tid i Øv med mikrofonen tændt, uanset lyd. Bruges under Forældre til at vise, hvor meget af tiden der tæller.
+function addOpen(dt){
+  const k = todayKey();
+  state.open[k] = (state.open[k] || 0) + dt;
+  saveTimer += dt;
+  if (saveTimer > 5){ save(); saveTimer = 0; }
+}
 function addPractice(dt){
   const k = todayKey();
   const before = unlocked();
   state.days[k] = (state.days[k] || 0) + dt;
   if (!before && unlocked()) toast('Spillet er låst op! Gå til forsiden og vælg Spil.');
-  saveTimer += dt;
-  if (saveTimer > 5){ save(); saveTimer = 0; }
   updatePill();
 }
 
 /* ---------- Forside ---------- */
+const SONG_COLORS = [1, 4, 3, 5, 0, 2];
+function songColor(i){ return 'var(--l' + SONG_COLORS[i % 6] + ')'; }
+function starsEl(n){
+  return el('span', { class: 'starrow', 'aria-label': n + ' af 3 stjerner' },
+    [0, 1, 2].map(i => el('span', { class: i < n ? '' : 'off' }, '★')));
+}
+const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5.5 6 5.5 11.5A5.5 5.5 0 0 1 12 19a5.5 5.5 0 0 1-5.5-5.5c0-2.5 1.3-4 2.5-5 .2 1.6.9 2.7 2 3.2C11 9 11 5.5 12 2z" fill="#f08c2b"/><path d="M12 11.5c.8 1.8 2.8 2.8 2.8 5a2.8 2.8 0 0 1-5.6 0c0-1.6.9-2.4 1.6-3 .1.8.5 1.2 1 1.4-.3-1.2-.2-2.3.2-3.4z" fill="#f6c13d"/></svg>';
 function homeView(){
   const root = el('div');
-  const pct = Math.min(100, todaySec() / goalSec() * 100);
+  const frac = Math.min(1, todaySec() / goalSec());
   const u = unlocked();
-  const banner = el('div', { class: 'banner' + (u ? ' ok' : '') },
+  const C = 2 * Math.PI * 50;
+  const ring = el('div');
+  ring.innerHTML = '<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Øvet ' + fmt(todaySec()) + ' af ' + fmt(goalSec()) + '">' +
+    '<circle class="trk" cx="60" cy="60" r="50" fill="none" stroke-width="12"/>' +
+    '<circle class="val" cx="60" cy="60" r="50" fill="none" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - frac)) + '"/>' +
+    '<text class="t1" x="60" y="62" text-anchor="middle">' + (u && frac >= 1 ? '★' : fmt(todaySec())) + '</text>' +
+    '<text class="t2" x="60" y="82" text-anchor="middle">' + (u && frac >= 1 ? 'klaret' : 'af ' + fmt(goalSec())) + '</text></svg>';
+  const WD = ['S', 'M', 'T', 'O', 'T', 'F', 'L'];
+  const st = streak();
+  const streakEl = el('div', { class: 'streak' });
+  streakEl.innerHTML = FLAME;
+  streakEl.append(st >= 2 ? st + ' dage i træk' : st === 1 ? '1 dag i træk' : 'Start en stribe i dag');
+  const left = Math.max(0, goalSec() - todaySec());
+  const hero = el('section', { class: 'card hero' + (u ? ' ok' : '') },
+    ring.firstChild,
     el('div', {},
-      el('b', {}, u ? 'Spillet er åbent i dag' : 'Øv ' + state.goalMin + ' minutter, så åbner spillet'),
-      el('div', {}, u ? 'Vælg Spil ved en sang.' : 'Øvet i dag: ' + fmt(todaySec()) + ' af ' + fmt(goalSec()))),
-    el('div', { class: 'bar' }, el('i', { style: 'width:' + pct + '%' })));
+      el('div', { class: 'eyebrow' }, 'Dagens øvelse'),
+      el('h2', {}, u ? 'Spillet er åbent!' : 'Øv ' + state.goalMin + ' minutter, så åbner spillet'),
+      el('p', {}, u ? 'Godt gået. Vælg Spil ved en sang, eller øv videre.' : 'Du mangler ' + fmt(left) + '. Tiden tæller, når guitaren spiller.')),
+    el('div', { class: 'hero-side' },
+      el('div', { class: 'week', 'aria-label': 'De sidste 7 dage' },
+        lastWeek().map(d => el('div', { class: 'wk' + (d.done ? ' done' : d.sec >= 60 ? ' some' : '') + (d.today ? ' today' : '') }, el('i'), el('span', {}, WD[d.wd])))),
+      streakEl));
+
   const grid = el('div', { class: 'grid' });
-  for (const s of allSongs()){
+  // Sange med noder først. Farven følger sangens faste plads, så den ikke skifter, når en sang får noder.
+  const all = allSongs();
+  const songs = all.map((s, i) => ({ s, i })).sort((a, b) => (parseNotes(b.s.notes).length > 0) - (parseNotes(a.s.notes).length > 0));
+  songs.forEach(({ s, i }) => {
     const notes = parseNotes(s.notes);
     const has = notes.length > 0;
+    const stars = state.stars[s.id] || 0;
     const best = state.best[s.id];
-    grid.append(el('div', { class: 'card' },
-      el('h3', {}, s.title),
-      el('p', { class: 'sub' }, has ? (s.sub ? s.sub + ' · ' : '') + notes.length + ' toner' + (best ? ' · bedste ' + best + ' point' : '') : s.sub || 'Mangler noder'),
-      el('div', { class: 'row' },
-        el('button', { class: 'primary', type: 'button', disabled: has ? null : 'true', onclick: () => show(practiceView(s)) }, 'Øv'),
-        el('button', { type: 'button', disabled: has && u ? null : 'true', onclick: () => show(gameView(s)) }, u ? 'Spil' : 'Spil (låst)'))));
-  }
-  root.append(banner, grid,
+    const tags = el('div', { class: 'song-tags' });
+    if (!has) tags.append(el('span', { class: 'tag' }, 'Mangler noder'));
+    else {
+      if (s.level) tags.append(el('span', { class: 'tag ' + s.level.toLowerCase() }, s.level));
+      if (best) tags.append(starsEl(stars), el('span', { class: 'pts' }, best + ' point'));
+    }
+    const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+    const spil = el('button', { type: 'button', disabled: has && u ? null : 'true', onclick: () => show(gameView(s)) });
+    spil.innerHTML = (u ? play : lock) + (u ? 'Spil' : 'Låst');
+    grid.append(el('article', { class: 'card song' + (has ? '' : ' empty'), style: '--c:' + songColor(i) },
+      el('div', { class: 'song-top' },
+        el('div', { class: 'song-ic', 'aria-hidden': 'true' }, s.icon || '🎵'),
+        el('div', { class: 'song-meta' },
+          el('h3', {}, s.title),
+          el('p', { class: 'sub' }, has ? (s.sub ? s.sub + ' · ' : '') + notes.length + ' toner' : (s.sub || '').replace(/(^|\s·\s)[Oo]ptag [^·]*$/, '')))),
+      tags,
+      has ? el('div', { class: 'row' },
+        el('button', { class: 'primary', type: 'button', onclick: () => show(practiceView(s)) }, 'Øv'),
+        spil)
+        : el('p', { class: 'empty-msg' }, 'Bed en voksen om at lægge melodien ind under Forældre.')));
+  });
+  root.append(hero,
+    el('div', { class: 'sec-h' }, el('h2', {}, 'Sange'), el('span', {}, all.filter(s => parseNotes(s.notes).length).length + ' klar til at spille')),
+    grid,
     el('p', { class: 'foot' }, 'Sæt iPad\'en i nodestativet, tryk Øv og Start lytning, og spil tonerne en ad gangen.'));
   return { root, wake: false };
 }
 
 /* ---------- Gribebræt ---------- */
+const SCOL = s => 'var(--l' + s + ')';
+const CV = s => '--c:var(--l' + s + ');--on:var(--o' + s + ')';
+function setC(e, s){ e.style.setProperty('--c', s == null ? 'var(--good)' : SCOL(s)); e.style.setProperty('--on', s == null ? '#fff' : 'var(--o' + s + ')'); }
+const SLBL = () => ['E', 'A', 'D', 'G', state.dk ? 'H' : 'B', 'e'];
 function fretSvg(p){
-  const x0 = 56, fw = 48;
-  let g = '';
-  const lbl = ['E', 'A', 'D', 'G', state.dk ? 'H' : 'B', 'e'];
+  const x0 = 56, fw = 52, top = 18, gap = 19, nW = fw * 5, nH = gap * 5;
+  // Bånd 1-5 vises med sadel. Højere bånd vises som et udsnit af halsen (fx bånd 5-9).
+  const base = p.f <= 5 ? 0 : Math.min(p.f - 3, 19);
+  const lbl = SLBL();
+  let g = '<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c4b2a"/><stop offset="1" stop-color="#4c2b17"/></linearGradient></defs>';
+  g += '<rect x="' + (x0 - 2) + '" y="' + (top - 10) + '" width="' + (nW + 8) + '" height="' + (nH + 20) + '" rx="9" fill="url(#wood)"/>';
+  const INL = { 3: 1, 5: 1, 7: 1, 9: 1, 12: 2, 15: 1, 17: 1, 19: 1, 21: 1 };
+  for (let k = 1; k <= 5; k++){
+    const n = INL[base + k], cx = x0 + fw * (k - 0.5);
+    if (n === 1) g += '<circle cx="' + cx + '" cy="' + (top + nH / 2) + '" r="5.5" fill="#f5e6cf" opacity=".45"/>';
+    if (n === 2) g += '<circle cx="' + cx + '" cy="' + (top + gap * 1.5) + '" r="5" fill="#f5e6cf" opacity=".45"/><circle cx="' + cx + '" cy="' + (top + gap * 3.5) + '" r="5" fill="#f5e6cf" opacity=".45"/>';
+  }
+  for (let k = 0; k <= 5; k++){
+    const x = x0 + fw * k;
+    if (k === 0 && base === 0) g += '<rect x="' + (x - 5) + '" y="' + (top - 10) + '" width="8" height="' + (nH + 20) + '" rx="2" fill="#efe3cc"/>';
+    else g += '<line x1="' + x + '" x2="' + x + '" y1="' + (top - 10) + '" y2="' + (top + nH + 10) + '" stroke="#c7cbd1" stroke-width="2.5"/>';
+  }
+  const TH = [3.2, 2.7, 2.2, 1.7, 1.3, 1];
   for (let i = 0; i < 6; i++){
-    const y = 14 + i * 18;
-    const strIdx = 5 - i;
-    g += '<line x1="' + x0 + '" x2="' + (x0 + fw * 5) + '" y1="' + y + '" y2="' + y + '" class="fs' + (strIdx === p.s ? ' on' : '') + '"/>';
-    g += '<text x="12" y="' + (y + 4) + '" class="sl' + (strIdx === p.s ? ' on' : '') + '">' + lbl[strIdx] + '</text>';
+    const s = 5 - i, y = top + i * gap, on = s === p.s;
+    g += '<line x1="' + (x0 - 2) + '" x2="' + (x0 + nW + 6) + '" y1="' + y + '" y2="' + y + '" stroke="' + (on ? 'currentColor' : s <= 2 ? '#d9b574' : '#ececf0') + '" stroke-width="' + (TH[s] + (on ? 1.6 : 0)) + '"' + (on ? ' style="color:' + SCOL(s) + '"' : '') + '/>';
+    g += '<text x="13" y="' + (y + 4.5) + '" class="sl" style="fill:' + SCOL(s) + (on ? ';font-size:16px' : '') + '">' + lbl[s] + '</text>';
   }
-  for (let k = 0; k <= 5; k++) g += '<line x1="' + (x0 + fw * k) + '" x2="' + (x0 + fw * k) + '" y1="14" y2="104" class="' + (k === 0 ? 'nut' : 'fl') + '"/>';
-  const y = 14 + (5 - p.s) * 18;
-  if (p.f === 0) g += '<circle cx="' + (x0 - 18) + '" cy="' + y + '" r="8" class="open"/>';
-  else if (p.f <= 5){
-    g += '<circle cx="' + (x0 + fw * (p.f - 0.5)) + '" cy="' + y + '" r="10" class="dot"/>';
-    g += '<text x="' + (x0 + fw * (p.f - 0.5)) + '" y="' + (y + 4) + '" class="dn">' + p.f + '</text>';
+  const y = top + (5 - p.s) * gap;
+  if (p.f === 0) g += '<circle cx="' + (x0 - 21) + '" cy="' + y + '" r="8" fill="none" stroke-width="3.5" style="stroke:' + SCOL(p.s) + '"/>';
+  else {
+    const cx = x0 + fw * (p.f - base - 0.5);
+    g += '<circle cx="' + cx + '" cy="' + y + '" r="12.5" stroke="#fff" stroke-width="2.5" style="fill:' + SCOL(p.s) + '"/>';
+    g += '<text x="' + cx + '" y="' + (y + 4.5) + '" fill="#fff" style="font-size:13px;font-weight:800">' + p.f + '</text>';
   }
-  for (let k = 1; k <= 5; k++) g += '<text x="' + (x0 + fw * (k - 0.5)) + '" y="124">' + k + '</text>';
-  return '<svg class="fret" viewBox="0 0 300 130" role="img" aria-label="Gribebræt">' + g + '</svg>';
+  for (let k = 1; k <= 5; k++) g += '<text x="' + (x0 + fw * (k - 0.5)) + '" y="' + (top + nH + 28) + '" class="fn">' + (base + k) + '</text>';
+  return '<svg class="fret" viewBox="0 0 ' + (x0 + nW + 12) + ' ' + (top + nH + 34) + '" role="img" aria-label="Gribebræt">' + g + '</svg>';
 }
 
 /* ---------- Øvemodus ---------- */
 function practiceView(song){
   const notes = parseNotes(song.notes);
+  const noteStr = notes.map(n => pos(n.midi).s);
   let idx = 0, rounds = 0, done = false, heardTxt = '';
   const targetEl = el('div', { class: 'target' });
   const hintEl = el('div', { class: 'hint' });
@@ -491,28 +744,32 @@ function practiceView(song){
   function render(){
     if (idx >= notes.length){
       targetEl.textContent = '✓';
+      setC(targetEl, null);
       hintEl.replaceChildren(el('b', {}, 'Flot spillet!'), el('p', {}, 'Vi tager den fra start om lidt.'));
       fretHolder.innerHTML = '';
       strRow.replaceChildren();
     } else {
       const n = notes[idx], p = pos(n.midi);
-      const sl = ['E', 'A', 'D', 'G', state.dk ? 'H' : 'B', 'e'];
-      strRow.replaceChildren(...[0, 1, 2, 3, 4, 5].map(s => el('div', { class: 'sc' + (s === p.s ? ' on' : '') },
+      const sl = SLBL();
+      strRow.replaceChildren(...[0, 1, 2, 3, 4, 5].map(s => el('div', { class: 'sc' + (s === p.s ? ' on' : ''), style: CV(s) },
         el('b', {}, sl[s]), el('span', {}, s === p.s ? (p.f === 0 ? 'åben' : p.f + '. bånd') : ''))));
       targetEl.textContent = noteLabel(n.midi);
+      setC(targetEl, p.s);
       hintEl.replaceChildren(
         el('b', {}, 'Spil ' + noteLabel(n.midi)),
         el('p', {}, p.f === 0 ? 'Åben ' + strName(p.s) + ' (uden at holde ned)' : strName(p.s)[0].toUpperCase() + strName(p.s).slice(1) + ', ' + (p.f > 5 ? 'bånd ' + p.f : p.f + '. bånd')),
-        el('p', {}, 'Tone ' + (idx + 1) + ' af ' + notes.length));
+        el('p', {}, 'Tone ' + (idx + 1) + ' af ' + notes.length),
+        el('div', { class: 'prog' }, el('i', { style: 'width:' + (idx / notes.length * 100) + '%' })));
       fretHolder.innerHTML = fretSvg(p);
     }
-    chipsEl.replaceChildren(...notes.map((n, i) => el('span', { class: 'chip' + (i < idx ? ' done' : i === idx ? ' now' : '') }, noteLabel(n.midi))));
+    chipsEl.replaceChildren(...notes.map((n, i) => el('span', { class: 'chip' + (i < idx ? ' done' : i === idx ? ' now' : ''), style: CV(noteStr[i]) }, noteLabel(n.midi))));
     const nowChip = chipsEl.querySelector('.now');
     if (nowChip && nowChip.scrollIntoView) nowChip.scrollIntoView({ block: 'nearest' });
-    roundEl.textContent = 'Runder: ' + rounds;
+    roundEl.textContent = rounds === 1 ? '1 runde' : rounds + ' runder';
     statusEl.className = 'status';
     statusEl.textContent = heardTxt;
   }
+  function pop(){ targetEl.classList.remove('pop'); void targetEl.offsetWidth; targetEl.classList.add('pop'); }
 
   const onNote = midi => {
     if (done) return;
@@ -521,11 +778,11 @@ function practiceView(song){
       idx++; heardTxt = '';
       if (idx >= notes.length){
         done = true; rounds++;
-        render();
+        render(); pop();
         statusEl.className = 'status good';
         statusEl.textContent = 'Hele sangen! Runde ' + rounds + ' er klaret.';
         setTimeout(() => { idx = 0; done = false; heardTxt = ''; render(); }, 2400);
-      } else render();
+      } else { render(); pop(); }
     } else {
       heardTxt = 'Jeg hørte ' + noteLabel(midi) + '. Prøv ' + noteLabel(target) + '.';
       statusEl.className = 'status';
@@ -536,7 +793,8 @@ function practiceView(song){
     const pct = r.rms > 0 ? Math.max(0, Math.min(1, (20 * Math.log10(r.rms) + 70) / 60)) * 100 : 0;
     levelEl.firstChild.style.width = pct + '%';
     levelEl.classList.toggle('hot', r.rms >= RMS_GATE);
-    if (performance.now() - mic.lastSound < 3000) addPractice(dt);
+    addOpen(dt);
+    if (performance.now() - mic.lastOk < 3000) addPractice(dt);
   };
   mic.noteSubs.add(onNote); mic.tickSubs.add(onTick);
 
@@ -545,13 +803,15 @@ function practiceView(song){
       el('button', { class: 'small', type: 'button', onclick: () => show(homeView()) }, '‹ Sange'),
       el('h2', {}, song.title), roundEl),
     el('div', { class: 'big' }, targetEl, hintEl),
+    micBtn,
     strRow,
     fretHolder);
   const right = el('div', { class: 'card' },
-    el('h3', {}, 'Sangen'),
+    el('div', { class: 'eyebrow' }, 'Sangen'),
+    el('h3', { style: 'margin:2px 0 10px' }, notes.length + ' toner'),
     chipsEl,
-    el('div', { class: 'level-wrap' }, levelEl),
-    statusEl, micBtn);
+    el('div', { class: 'level-wrap' }, levelEl, el('div', { class: 'lvl-lbl' }, 'Lyd fra guitaren')),
+    statusEl);
   const root = el('div', { class: 'practice' }, left, right);
   render();
   return {
@@ -563,7 +823,7 @@ function practiceView(song){
 /* ---------- Spil ---------- */
 function gameView(song){
   const notes = parseNotes(song.notes);
-  const gbpm = Math.min(song.bpm || 80, 70);
+  const gbpm = Math.min(clampBpm(song.bpm), 70);
   const secPerBeat = 60 / gbpm;
   let t = 0;
   const seq = notes.map(n => { const pp = pos(n.midi); const o = { t, midi: n.midi, lane: pp.s, fret: pp.f, hit: false, miss: false, hitAt: 0 }; t += n.dur * secPerBeat; return o; });
@@ -574,21 +834,25 @@ function gameView(song){
   const hud = el('div', { class: 'hud' }, el('span', { id: 'sc' }, 'Point 0'), el('span', { id: 'cb' }, ''));
   const wrap = el('div', { class: 'stagewrap' }, canvas, hud);
   let overlay = null;
-  let startAt = 0, running = false, finished = false, score = 0, combo = 0, hits = 0, raf = 0, flashT = 0, flashLane = -1, popup = '', popupT = 0;
+  let startAt = 0, running = false, finished = false, score = 0, combo = 0, hits = 0, raf = 0, flashT = 0, flashLane = -1, popup = '', popupSub = '', popupBad = false, popupT = -9;
+  let early = 0, late = 0, wrong = 0;
+  const warnColor = getComputedStyle(document.documentElement).getPropertyValue('--warn').trim() || '#e0a02e';
+  function say(main, sub, bad, now){ popup = main; popupSub = sub || ''; popupBad = !!bad; popupT = now; }
 
-  const gBig = el('div', { class: 'gbig' });
+  const gBig = el('div', { class: 'target gbig' });
   const gTxt = el('div');
   const gFret = el('div');
   const side = el('div', { class: 'card gside' },
-    el('h3', {}, 'Næste tone'),
-    el('div', { class: 'gnote' }, gBig, gTxt), gFret);
+    el('div', { class: 'eyebrow' }, 'Næste tone'),
+    el('div', { class: 'gnote', style: 'margin-top:8px' }, gBig, gTxt), gFret);
   let shown = null;
   function updateSide(){
     const n = seq.find(x => !x.hit && !x.miss) || null;
     if (n === shown) return;
     shown = n;
-    if (!n){ gBig.textContent = ''; gTxt.replaceChildren(); gFret.innerHTML = ''; return; }
+    if (!n){ gBig.textContent = '✓'; setC(gBig, null); gTxt.replaceChildren(el('b', {}, 'Sangen er slut')); gFret.innerHTML = ''; return; }
     gBig.textContent = noteLabel(n.midi);
+    setC(gBig, n.lane);
     gTxt.replaceChildren(
       el('b', {}, n.fret === 0 ? 'Åben ' + strName(n.lane) : strName(n.lane)[0].toUpperCase() + strName(n.lane).slice(1)),
       el('p', {}, n.fret === 0 ? 'Slå an uden at holde ned' : n.fret + '. bånd'));
@@ -603,7 +867,7 @@ function gameView(song){
   function begin(){
     seq.forEach(n => { n.hit = false; n.miss = false; });
     shown = undefined; updateSide();
-    score = 0; combo = 0; hits = 0; finished = false;
+    score = 0; combo = 0; hits = 0; finished = false; early = 0; late = 0; wrong = 0; popup = ''; popupT = -9;
     startAt = performance.now() / 1000 + 3.2;
     running = true;
     if (overlay){ overlay.remove(); overlay = null; }
@@ -611,13 +875,16 @@ function gameView(song){
   }
   function intro(){
     if (!mic.running){
-      showOverlay([el('h2', {}, song.title), el('p', {}, 'Tryk på Start lytning, så kan guitaren høres.'), micBtn]);
+      showOverlay([el('div', { class: 'ov-ic', 'aria-hidden': 'true' }, song.icon || '🎵'), el('h2', {}, song.title), el('p', {}, 'Tryk på Start lytning, så kan guitaren høres.'), micBtn]);
     } else {
-      showOverlay([el('h2', {}, song.title), el('p', {}, 'Spil tonerne, lige når de rammer stregen.'),
+      showOverlay([el('div', { class: 'ov-ic', 'aria-hidden': 'true' }, song.icon || '🎵'), el('h2', {}, song.title), el('p', {}, 'Spil tonerne, lige når de rammer ringene.'),
         el('button', { class: 'primary', type: 'button', onclick: begin }, 'Start')]);
     }
   }
-  const syncMic = () => { if (!running && !finished) intro(); };
+  const syncMic = on => {
+    if (!on && running){ running = false; cancelAnimationFrame(raf); }
+    if (!running && !finished) intro();
+  };
   mic.stateSubs.add(syncMic);
 
   const onNote = midi => {
@@ -633,7 +900,26 @@ function gameView(song){
       best.hit = true; best.hitAt = now; hits++; combo++;
       score += 100 + Math.min(combo, 10) * 10;
       flashLane = best.lane; flashT = now;
-      popup = Math.abs(best.t - now) < 0.18 ? 'Perfekt!' : 'Godt!'; popupT = now;
+      const d = now - best.t;
+      if (Math.abs(d) < 0.18) say('Perfekt!', '', false, now);
+      else { say('Godt!', d < 0 ? 'lidt tidligt' : 'lidt sent', false, now); if (d < 0) early++; else late++; }
+      return;
+    }
+    if (now < -0.5) return; // nedtælling: ingen kommentarer endnu
+    // Ingen ramt tone. Find ud af, om det var den rigtige tone på det forkerte tidspunkt.
+    let near = null;
+    for (const n of seq){
+      if (n.hit || !matches(n.midi, midi)) continue;
+      const d = Math.abs(n.t - now);
+      if (d < WINDOW + 1.2 && (!near || d < Math.abs(near.t - now))) near = n;
+    }
+    if (near){
+      if (near.t > now){ early++; say('For tidligt', 'vent til tonen rammer stregen', true, now); }
+      else { late++; say('For sent', 'kig efter den næste tone', true, now); }
+    } else {
+      wrong++;
+      const next = seq.find(x => !x.hit && !x.miss);
+      say('Hørte ' + noteLabel(midi), next ? 'næste tone er ' + noteLabel(next.midi) : '', true, now);
     }
   };
   mic.noteSubs.add(onNote);
@@ -646,54 +932,87 @@ function gameView(song){
   const ro = new ResizeObserver(resize); ro.observe(wrap);
   const css = getComputedStyle(document.documentElement);
   const colors = [0, 1, 2, 3, 4, 5].map(i => css.getPropertyValue('--l' + i).trim() || '#888');
+  const onCols = [0, 1, 2, 3, 4, 5].map(i => css.getPropertyValue('--o' + i).trim() || '#fff');
 
   function draw(now){
     const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, dpr = W / wrap.getBoundingClientRect().width;
+    const F = 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
     ctx.clearRect(0, 0, W, H);
-    const padX = W * 0.06, laneW = (W - padX * 2) / 6, hitY = H * 0.82, topY = H * 0.06;
+    const padX = W * 0.05, laneW = (W - padX * 2) / 6, hitY = H * 0.8, topY = H * 0.06;
+    const rad = Math.min(laneW * 0.38, 42 * dpr);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // Baner: svag farvetone og en "streng" ned gennem midten.
     for (let i = 0; i < 6; i++){
-      const x = padX + laneW * i;
-      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.09)';
-      ctx.fillRect(x, 0, laneW, H);
-      if (flashLane === i && now - flashT < 0.3){
-        ctx.fillStyle = colors[i]; ctx.globalAlpha = 0.45 * (1 - (now - flashT) / 0.3);
-        ctx.fillRect(x, 0, laneW, H); ctx.globalAlpha = 1;
+      const x = padX + laneW * i, cx = x + laneW / 2;
+      ctx.fillStyle = colors[i]; ctx.globalAlpha = 0.07; ctx.fillRect(x + 2 * dpr, 0, laneW - 4 * dpr, H);
+      ctx.globalAlpha = 0.45; ctx.fillRect(cx - (1 + (5 - i) * 0.3) * dpr, 0, (2 + (5 - i) * 0.6) * dpr, H);
+      if (flashLane === i && now - flashT < 0.35){
+        const g = ctx.createLinearGradient(0, hitY, 0, 0);
+        g.addColorStop(0, colors[i]); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.globalAlpha = 0.55 * (1 - (now - flashT) / 0.35);
+        ctx.fillRect(x, 0, laneW, hitY);
       }
+      ctx.globalAlpha = 1;
     }
-    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(padX, hitY - 2 * dpr, laneW * 6, 4 * dpr);
-    ctx.font = '700 ' + Math.round(22 * dpr) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const names = ['E', 'A', 'D', 'G', state.dk ? 'H' : 'B', 'e'];
+    // Stregen med glød.
+    ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.8)'; ctx.shadowBlur = 16 * dpr;
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(padX, hitY - 2 * dpr, laneW * 6, 4 * dpr); ctx.restore();
+    // Mål-ringe og strengnavne.
+    const names = SLBL();
     for (let i = 0; i < 6; i++){
-      ctx.fillStyle = colors[i];
-      ctx.fillText(names[i], padX + laneW * (i + 0.5), hitY + (H - hitY) * 0.5);
+      const cx = padX + laneW * (i + 0.5);
+      ctx.strokeStyle = colors[i]; ctx.lineWidth = 3 * dpr; ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.arc(cx, hitY, rad, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+      const ly = hitY + (H - hitY) * 0.55, lr = Math.min(18 * dpr, (H - hitY) * 0.3);
+      ctx.fillStyle = colors[i]; ctx.beginPath(); ctx.arc(cx, ly, lr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = onCols[i]; ctx.font = '800 ' + Math.round(lr * 1.1) + 'px ' + F; ctx.fillText(names[i], cx, ly + dpr);
     }
-    const rad = Math.min(laneW * 0.4, 44 * dpr);
+    // Faldende toner.
     for (const n of seq){
       if (n.hit) continue;
       const y = hitY - (n.t - now) / FALL * (hitY - topY);
       if (y < -rad || y > H + rad) continue;
       const x = padX + laneW * (n.lane + 0.5);
-      ctx.globalAlpha = n.miss ? 0.25 : 1;
-      ctx.fillStyle = colors[n.lane];
-      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(rad * 0.8) + 'px system-ui';
-      ctx.fillText(noteLabel(n.midi), x, y - rad * 0.2);
-      ctx.font = '700 ' + Math.round(rad * 0.4) + 'px system-ui';
-      ctx.fillText(n.fret === 0 ? 'åben' : n.fret + '. bånd', x, y + rad * 0.52);
+      ctx.globalAlpha = n.miss ? 0.22 : 1;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 12 * dpr; ctx.shadowOffsetY = 5 * dpr;
+      ctx.fillStyle = colors[n.lane]; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      const gl = ctx.createLinearGradient(0, y - rad, 0, y + rad);
+      gl.addColorStop(0, 'rgba(255,255,255,.38)'); gl.addColorStop(0.5, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,0,0,.18)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5 * dpr; ctx.beginPath(); ctx.arc(x, y, rad - 1.5 * dpr, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = onCols[n.lane]; ctx.font = '800 ' + Math.round(rad * 0.78) + 'px ' + F;
+      ctx.fillText(noteLabel(n.midi), x, y - rad * 0.16);
+      ctx.font = '700 ' + Math.round(rad * 0.36) + 'px ' + F;
+      ctx.fillText(n.fret === 0 ? 'åben' : n.fret + '. bånd', x, y + rad * 0.5);
       ctx.globalAlpha = 1;
     }
+    // Ramte toner: en ring der vokser, og små gnister.
     for (const n of seq){
-      if (!n.hit || now - n.hitAt > 0.4) continue;
-      const k = (now - n.hitAt) / 0.4, x = padX + laneW * (n.lane + 0.5);
-      ctx.strokeStyle = colors[n.lane]; ctx.lineWidth = 6 * dpr; ctx.globalAlpha = 1 - k;
-      ctx.beginPath(); ctx.arc(x, hitY, rad * (1 + k * 1.3), 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+      if (!n.hit || now - n.hitAt > 0.5) continue;
+      const k = (now - n.hitAt) / 0.5, x = padX + laneW * (n.lane + 0.5);
+      ctx.strokeStyle = colors[n.lane]; ctx.lineWidth = 6 * dpr * (1 - k); ctx.globalAlpha = 1 - k;
+      ctx.beginPath(); ctx.arc(x, hitY, rad * (1 + k * 1.2), 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      for (let j = 0; j < 8; j++){
+        const a = j / 8 * Math.PI * 2 + n.t, d = rad * (0.8 + k * 1.8);
+        ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, hitY + Math.sin(a) * d * 0.7, 3 * dpr * (1 - k), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
     if (now < 0){
-      ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(90 * dpr) + 'px system-ui';
-      ctx.fillText(String(Math.ceil(-now)), W / 2, H * 0.4);
-    } else if (now - popupT < 0.6 && popup){
-      ctx.fillStyle = '#fff'; ctx.globalAlpha = 1 - (now - popupT) / 0.6; ctx.font = '800 ' + Math.round(40 * dpr) + 'px system-ui';
-      ctx.fillText(popup, W / 2, H * 0.3); ctx.globalAlpha = 1;
+      const k = -now % 1;
+      ctx.fillStyle = '#fff'; ctx.globalAlpha = Math.min(1, k * 2.5);
+      ctx.font = '800 ' + Math.round((80 + k * 30) * dpr) + 'px ' + F;
+      ctx.fillText(String(Math.ceil(-now)), W / 2, H * 0.4); ctx.globalAlpha = 1;
+    } else if (popup && now - popupT < (popupBad ? 1.1 : 0.7)){
+      const life = popupBad ? 1.1 : 0.7, k = (now - popupT) / life;
+      ctx.fillStyle = popupBad ? warnColor : popup === 'Perfekt!' ? '#ffd257' : '#fff';
+      ctx.globalAlpha = Math.min(1, 2 * (1 - k));
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 10 * dpr;
+      ctx.font = '800 ' + Math.round(42 * dpr * (1 + 0.1 * Math.max(0, 1 - k * 4))) + 'px ' + F;
+      ctx.fillText(popup, W / 2, H * 0.3 - k * 14 * dpr);
+      if (popupSub){ ctx.font = '700 ' + Math.round(22 * dpr) + 'px ' + F; ctx.fillText(popupSub, W / 2, H * 0.3 + 40 * dpr - k * 14 * dpr); }
+      ctx.restore(); ctx.globalAlpha = 1;
     }
   }
   function loop(){
@@ -703,7 +1022,7 @@ function gameView(song){
     draw(now);
     updateSide();
     hud.querySelector('#sc').textContent = 'Point ' + score;
-    hud.querySelector('#cb').textContent = combo > 1 ? combo + ' i træk' : '';
+    hud.querySelector('#cb').textContent = combo > 1 ? '🔥 ' + combo + ' i træk' : '';
     if (now > endT){ finish(); return; }
     raf = requestAnimationFrame(loop);
   }
@@ -711,12 +1030,19 @@ function gameView(song){
     running = false; finished = true;
     const pct = seq.length ? hits / seq.length : 0;
     const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct >= 0.3 ? 1 : 0;
-    if (!state.best[song.id] || score > state.best[song.id]) state.best[song.id] = score;
+    const isRecord = score > 0 && (!state.best[song.id] || score > state.best[song.id]);
+    if (isRecord) state.best[song.id] = score;
+    if (stars > (state.stars[song.id] || 0)) state.stars[song.id] = stars;
     save();
+    let tip = '';
+    if (early >= 3 && early > late * 1.5) tip = 'Tip: Du spillede tit lidt for tidligt. Vent, til tonen rammer den hvide streg.';
+    else if (late >= 3 && late > early * 1.5) tip = 'Tip: Du spillede tit lidt for sent. Kig på »Næste tone«, så du er klar i god tid.';
+    else if (wrong >= 3 && wrong > hits / 2) tip = 'Tip: Prøv sangen i Øv først, så du kender tonerne.';
     showOverlay([
-      el('h2', {}, stars === 3 ? 'Fantastisk!' : stars ? 'Flot!' : 'Prøv igen'),
-      el('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
-      el('p', {}, hits + ' af ' + seq.length + ' toner · ' + score + ' point'),
+      el('h2', {}, ['Godt forsøg!', 'Godt gået!', 'Flot!', 'Fantastisk!'][stars]),
+      el('div', { class: 'stars', 'aria-label': stars + ' af 3 stjerner' }, [0, 1, 2].map(i => el('span', { class: i < stars ? '' : 'off' }, '★'))),
+      el('p', {}, hits + ' af ' + seq.length + ' toner · ' + score + ' point' + (isRecord ? ' · ny rekord!' : '')),
+      tip ? el('p', { style: 'max-width:34em' }, tip) : null,
       el('div', { class: 'row' },
         el('button', { class: 'primary', type: 'button', onclick: begin }, 'Spil igen'),
         el('button', { type: 'button', onclick: () => show(homeView()) }, 'Til sangene'))]);
@@ -734,20 +1060,277 @@ function gameView(song){
   };
 }
 
+/* ---------- Stemmeapparat ---------- */
+function tunerView(){
+  const STR = OPEN.map(m => 440 * Math.pow(2, (m - 69) / 12));
+  const sl = () => ['E', 'A', 'D', 'G', state.dk ? 'H' : 'B', 'e'];
+  const bigEl = el('div', { class: 'target' }, '–');
+  const msgEl = el('div', { class: 'tmsg' }, 'Slå en streng an, en ad gangen.');
+  const centsEl = el('div', { class: 'note-sm' }, '');
+  // Halvcirkel: ±50 cent svarer til ±80 grader. Det grønne felt er ±5 cent.
+  const pt = (deg, r) => { const a = deg * Math.PI / 180; return (150 + r * Math.sin(a)).toFixed(1) + ' ' + (150 - r * Math.cos(a)).toFixed(1); };
+  let gs = '<path class="arc" d="M' + pt(-80, 120) + ' A120 120 0 0 1 ' + pt(80, 120) + '" fill="none" stroke-width="16" stroke-linecap="round"/>';
+  gs += '<path class="zone" d="M' + pt(-8, 120) + ' A120 120 0 0 1 ' + pt(8, 120) + '" fill="none" stroke-width="16"/>';
+  for (let c = -50; c <= 50; c += 10) gs += '<line class="tick" x1="' + pt(c * 1.6, 98).split(' ')[0] + '" y1="' + pt(c * 1.6, 98).split(' ')[1] + '" x2="' + pt(c * 1.6, c === 0 ? 86 : 92).split(' ')[0] + '" y2="' + pt(c * 1.6, c === 0 ? 86 : 92).split(' ')[1] + '" stroke-width="' + (c === 0 ? 3 : 2) + '" stroke-linecap="round"/>';
+  gs += '<text x="44" y="168">for lav</text><text x="256" y="168">for høj</text>';
+  gs += '<g class="needle"><line x1="150" y1="150" x2="150" y2="46"/></g><circle class="hub" cx="150" cy="150" r="9"/>';
+  const meter = el('div');
+  meter.innerHTML = '<svg class="gauge" viewBox="0 0 300 178" aria-hidden="true">' + gs + '</svg>';
+  const needle = meter.querySelector('.needle');
+  const setNeedle = (c, cls) => { needle.style.transform = 'rotate(' + (Math.max(-50, Math.min(50, c)) * 1.6) + 'deg)'; needle.setAttribute('class', 'needle' + (cls ? ' ' + cls : '')); };
+  const strRow = el('div', { class: 'strrow' });
+  const doneEl = el('p', { class: 'note-sm' }, '');
+  const micBtn = startMicButton();
+  const tuned = new Set();
+  let freqs = [], lastOk = 0, cur = -1, goodSince = 0;
+
+  function renderStr(good){
+    strRow.replaceChildren(...[0, 1, 2, 3, 4, 5].map(s => el('div', {
+      class: 'sc' + (s === cur ? (good ? ' good' : ' on') : '') + (tuned.has(s) ? ' tuned' : ''), style: CV(s) },
+      el('b', {}, sl()[s]), el('span', {}, s === cur ? (good ? 'stemt' : 'lytter') : ''))));
+    doneEl.textContent = tuned.size ? tuned.size + ' af 6 strenge er stemt' + (tuned.size === 6 ? '. Klar til at spille!' : '.') : '';
+  }
+  function show1(s, c){
+    const now = performance.now();
+    const good = Math.abs(c) <= 5;
+    if (s !== cur){ cur = s; goodSince = 0; }
+    if (good){ if (!goodSince) goodSince = now; else if (now - goodSince > 600) tuned.add(s); }
+    else goodSince = 0;
+    bigEl.textContent = sl()[s];
+    bigEl.className = 'target' + (good ? ' good' : '');
+    setC(bigEl, s);
+    setNeedle(c, good ? 'good' : Math.abs(c) > 20 ? 'off' : '');
+    let msg;
+    if (good) msg = 'Stemt! Prøv den næste streng.';
+    else if (c < 0) msg = c < -50 ? 'Alt for lav. Stram strengen.' : 'Lidt for lav. Stram en lille smule.';
+    else msg = c > 50 ? 'Alt for høj. Løsn strengen.' : 'Lidt for høj. Løsn en lille smule.';
+    msgEl.textContent = msg;
+    msgEl.className = 'tmsg' + (good ? ' good' : '');
+    centsEl.textContent = (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(Math.round(c)) + ' cent fra ' + sl()[s] + '-strengen';
+    renderStr(good);
+  }
+  function idle(){
+    cur = -1; goodSince = 0;
+    bigEl.textContent = '?'; bigEl.className = 'target idle';
+    setNeedle(0, '');
+    msgEl.textContent = 'Slå en streng an, en ad gangen.'; msgEl.className = 'tmsg';
+    centsEl.textContent = '';
+    renderStr(false);
+  }
+  const onTick = (dt, r) => {
+    const now = performance.now();
+    const ok = r.freq && r.clarity >= 0.85 && r.freq >= 65 && r.freq <= 420;
+    if (ok){
+      if (freqs.length && Math.abs(1200 * Math.log2(r.freq / median(freqs))) > 60) freqs = [];
+      freqs.push(r.freq);
+      if (freqs.length > 5) freqs.shift();
+      lastOk = now;
+      if (freqs.length < 3) return;
+      const f = median(freqs);
+      let best = 0, bc = Infinity;
+      STR.forEach((sf, i) => { const c = 1200 * Math.log2(f / sf); if (Math.abs(c) < Math.abs(bc)){ bc = c; best = i; } });
+      show1(best, bc);
+    } else if (now - lastOk > 1500 && cur >= 0){ freqs = []; idle(); }
+  };
+  mic.tickSubs.add(onTick);
+
+  const root = el('div', { class: 'card tuner' },
+    el('div', { class: 'title-row' },
+      el('button', { class: 'small', type: 'button', onclick: () => show(homeView()) }, '‹ Sange'),
+      el('h2', {}, 'Stem guitaren')),
+    el('div', { class: 'big' }, bigEl, el('div', { class: 'hint' }, msgEl, centsEl)),
+    meter, strRow, doneEl,
+    el('p', { class: 'note-sm' }, 'Slå én åben streng an ad gangen og lad den klinge. Når strengen bliver grøn, er den stemt. Stemmetid tæller ikke som øvetid.'),
+    micBtn);
+  idle();
+  return { root, wake: true, destroy(){ mic.tickSubs.delete(onTick); micBtn._cleanup(); } };
+}
+
+/* ---------- Afspilning, tabs og længder ---------- */
+const DURS = [0.5, 1, 1.5, 2, 3, 4];
+function clampBpm(v){ return Math.max(40, Math.min(200, Math.round(Number(v)) || 90)); }
+function quantBeat(x){ return DURS.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a); }
+
+// Karplus-Strong: en kort støjbid, der filtreres i en løkke, lyder som en knipset streng.
+function pluckBuffer(ctx, freq, sec){
+  const sr = ctx.sampleRate, len = Math.max(1, Math.floor(sr * sec));
+  const buf = ctx.createBuffer(1, len, sr), y = buf.getChannelData(0);
+  const N = Math.max(2, Math.round(sr / freq - 0.5));
+  let prev = 0;
+  for (let i = 0; i < N && i < len; i++){ const w = Math.random() * 2 - 1; y[i] = (w + prev) * 0.5; prev = w; }
+  for (let i = N; i < len; i++) y[i] = 0.996 * 0.5 * (y[i - N] + (i - N - 1 >= 0 ? y[i - N - 1] : 0));
+  return buf;
+}
+const player = {
+  ctx: null, srcs: [], timers: [], playing: false,
+  play(notes, bpm, onNote, onEnd){
+    this.stop();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!this.ctx) this.ctx = new AC();
+    this.ctx.resume().catch(() => {});
+    const spb = 60 / Math.max(30, bpm || 90);
+    const start = this.ctx.currentTime + 0.15;
+    let t = start;
+    notes.forEach((n, i) => {
+      const len = n.dur * spb;
+      const src = this.ctx.createBufferSource();
+      src.buffer = pluckBuffer(this.ctx, 440 * Math.pow(2, (n.midi - 69) / 12), Math.min(len, 2.5) + 0.05);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.6, t);
+      g.gain.setValueAtTime(0.6, t + Math.max(0.03, len - 0.05));
+      g.gain.linearRampToValueAtTime(0, t + len);
+      src.connect(g); g.connect(this.ctx.destination);
+      src.start(t); src.stop(t + len + 0.02);
+      this.srcs.push(src);
+      const ms = (t - this.ctx.currentTime) * 1000;
+      this.timers.push(setTimeout(() => onNote && onNote(i, n), Math.max(0, ms)));
+      t += len;
+    });
+    const total = (t - this.ctx.currentTime) * 1000;
+    mic.deafUntil = performance.now() + total + 400;
+    this.playing = true;
+    this.timers.push(setTimeout(() => { this.playing = false; this.srcs = []; this.timers = []; if (onEnd) onEnd(); }, total + 50));
+  },
+  stop(){
+    this.srcs.forEach(s => { try { s.stop(); } catch (e) {} });
+    this.timers.forEach(clearTimeout);
+    this.srcs = []; this.timers = [];
+    if (this.playing) mic.deafUntil = performance.now() + 300;
+    this.playing = false;
+  }
+};
+
+// Tabs: enten korte tokens (H0 H7 e3:2) eller en hel ASCII-tab fra nettet med seks linjer.
+// E = tykkeste streng, e = tyndeste, H/B = H-strengen. Returnerer { notes:[{midi,dur}], skipped }.
+function tabsToNotes(text){
+  const lines = String(text || '').split(/\r?\n/);
+  const isTabLine = l => (l.match(/-/g) || []).length >= 3;
+  const groups = [];
+  let cur = null;
+  for (const l of lines){
+    if (isTabLine(l)){ if (!cur){ cur = []; groups.push(cur); } cur.push(l); }
+    else cur = null;
+  }
+  if (groups.length){
+    const ev = [];
+    const labelIdx = { e: 5, b: 4, h: 4, g: 3, d: 2, a: 1 };
+    groups.forEach((g, gi) => {
+      g.forEach((line, i) => {
+        let s;
+        if (g.length === 6) s = 5 - i;
+        else {
+          const m = line.match(/^\s*([A-Za-z])/);
+          if (!m) return;
+          s = m[1] === 'E' ? 0 : labelIdx[m[1].toLowerCase()];
+          if (s == null) return;
+        }
+        const bar = line.indexOf('|');
+        const from = bar >= 0 && bar < 5 ? bar + 1 : (line.match(/^\s*[A-Za-z]/) ? line.search(/[A-Za-z]/) + 1 : 0);
+        const re = /\d{1,2}/g;
+        re.lastIndex = from;
+        let m;
+        while ((m = re.exec(line))){
+          const fret = Number(m[0]);
+          if (fret > 24) continue;
+          ev.push({ g: gi, x: m.index, midi: OPEN[s] + fret });
+        }
+      });
+    });
+    ev.sort((a, b) => a.g - b.g || a.x - b.x);
+    // Flere toner i samme kolonne (akkord): behold den lyseste, som oftest er melodien.
+    const merged = [];
+    for (const e of ev){
+      const last = merged[merged.length - 1];
+      if (last && last.g === e.g && last.x === e.x){ if (e.midi > last.midi) last.midi = e.midi; }
+      else merged.push(Object.assign({}, e));
+    }
+    const gaps = [];
+    for (let i = 0; i < merged.length - 1; i++) gaps.push(merged[i + 1].g === merged[i].g ? merged[i + 1].x - merged[i].x : null);
+    const known = gaps.filter(x => x != null && x > 0);
+    const beat = known.length ? Math.max(1, median(known)) : 1;
+    const notes = merged.map((e, i) => ({ midi: e.midi, dur: i < gaps.length ? (gaps[i] ? quantBeat(gaps[i] / beat) : 1) : 2 }));
+    return { notes, skipped: 0 };
+  }
+  const notes = []; let skipped = 0;
+  const idx = { E: 0, A: 1, D: 2, G: 3, B: 4, H: 4, e: 5 };
+  for (const tok of String(text || '').replace(/(:\d*),(\d)/g, '$1.$2').split(/[\s,]+/)){
+    if (!tok) continue;
+    const m = tok.match(/^([EADGBHeadgbh])(\d{1,2})(?::(\d*\.?\d+))?$/);
+    if (!m){ skipped++; continue; }
+    const L = m[1] === 'E' || m[1] === 'e' ? m[1] : m[1].toUpperCase();
+    notes.push({ midi: OPEN[idx[L]] + Number(m[2]), dur: m[3] ? Number(m[3]) : 1 });
+  }
+  return { notes, skipped };
+}
+
 /* ---------- Forældre ---------- */
 function parentPanel(){
   const scrim = el('div', { class: 'scrim' });
   const panel = el('div', { class: 'panel' });
   scrim.append(panel);
-  let recording = false, recNotes = [];
+  let recording = false, recPrefix = '', recEv = [];
+  // Gæt længder: det mest almindelige mellemrum mellem anslag regnes som ét slag.
+  function recGuess(){
+    if (!guess.checked || recEv.length < 3) return { toks: recEv.map(e => midiToToken(e.midi)), bpm: 0 };
+    const gaps = [];
+    for (let i = 0; i < recEv.length - 1; i++) gaps.push((recEv[i + 1].t - recEv[i].t) / 1000);
+    const beat = Math.max(0.2, median(gaps));
+    const toks = recEv.map((e, i) => midiToToken(e.midi, i < gaps.length ? quantBeat(gaps[i] / beat) : 2));
+    return { toks, bpm: Math.max(40, Math.min(200, Math.round(60 / beat))) };
+  }
+  function writeRec(){ ta.value = (recPrefix + ' ' + recGuess().toks.join(' ')).trim(); }
   const recSub = midi => {
-    recNotes.push(midiToToken(midi));
-    ta.value = (ta.value.trim() + ' ' + midiToToken(midi)).trim();
-    recInfo.textContent = recNotes.length + ' toner optaget';
+    recEv.push({ midi, t: performance.now() });
+    writeRec();
+    recInfo.textContent = recEv.length + ' toner optaget';
   };
-  function stopRec(){ recording = false; mic.noteSubs.delete(recSub); recBtn.textContent = 'Optag fra guitar'; }
+  function stopRec(){
+    if (recording){
+      writeRec();
+      const g = recGuess();
+      if (g.bpm){ bpm.value = g.bpm; recInfo.textContent = recEv.length + ' toner optaget. Længder og tempo (' + g.bpm + ') er gættet. Ret dem, hvis de ikke passer.'; }
+      else if (recEv.length) recInfo.textContent = recEv.length + ' toner optaget.';
+    }
+    recording = false; mic.noteSubs.delete(recSub); recBtn.textContent = 'Optag fra guitar';
+  }
+  const guess = el('input', { type: 'checkbox' }); guess.checked = true;
 
-  const goal = el('input', { type: 'number', min: '1', max: '60', value: String(state.goalMin) });
+  const goal = el('input', { type: 'number', min: '1', max: '60', value: String(state.goalMin), class: 'goal-in', 'aria-label': 'Minutter' });
+  // Hurtigvalg og en oversigt over, hvor meget af tiden ved guitaren der faktisk tæller.
+  const PRESETS = [3, 5, 10, 15, 20];
+  const presetRow = el('div', { class: 'row' });
+  const goalHint = el('p', { class: 'note-sm' });
+  const statsEl = el('div', { class: 'stats' });
+  function goalVal(){ return Math.max(1, Math.min(60, Math.round(Number(goal.value)) || 5)); }
+  function renderGoal(){
+    presetRow.replaceChildren(...PRESETS.map(m => el('button', { class: 'small' + (goalVal() === m ? ' primary' : ''), type: 'button',
+      onclick: () => { goal.value = m; renderGoal(); } }, m + ' min')), goal, el('span', { class: 'note-sm' }, 'min'));
+    const r = practiceRatio();
+    goalHint.textContent = r
+      ? 'De sidste dage har ' + Math.round(r * 100) + ' % af tiden i Øv talt med. ' + goalVal() + ' minutters øvetid svarer derfor til ca. ' + Math.round(goalVal() / r) + ' minutter ved guitaren.'
+      : 'Når hun har øvet et par gange, kan du her se, hvor meget af tiden ved guitaren der faktisk tæller.';
+  }
+  goal.addEventListener('input', renderGoal);
+  function practiceRatio(){
+    let snd = 0, opn = 0;
+    const d = new Date();
+    for (let i = 0; i < 14; i++){ const k = dayKeyOf(d); if ((state.open[k] || 0) >= 60){ snd += Math.min(state.days[k] || 0, state.open[k]); opn += state.open[k]; } d.setDate(d.getDate() - 1); }
+    return opn >= 180 && snd > 0 ? snd / opn : 0;
+  }
+  function renderStats(){
+    const WD = ['Søn', 'Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør'];
+    const rows = [];
+    const d = new Date();
+    for (let i = 0; i < 7; i++){
+      const k = dayKeyOf(d), snd = state.days[k] || 0, opn = state.open[k] || 0;
+      if (snd >= 1 || opn >= 1) rows.push(el('div', { class: 'st-row' },
+        el('b', {}, i === 0 ? 'I dag' : i === 1 ? 'I går' : WD[d.getDay()] + ' ' + d.getDate() + '.'),
+        el('span', {}, fmt(snd) + ' med lyd'),
+        el('span', { class: 'note-sm' }, opn >= 1 ? 'af ' + fmt(Math.max(opn, snd)) + ' i Øv (' + Math.round(Math.min(1, snd / Math.max(opn, snd)) * 100) + ' %)' : 'tid i Øv blev ikke målt')));
+      d.setDate(d.getDate() - 1);
+    }
+    statsEl.replaceChildren(...(rows.length ? rows : [el('p', { class: 'note-sm' }, 'Ingen øvetid de sidste 7 dage.')]));
+  }
   const dk = el('input', { type: 'checkbox' }); dk.checked = state.dk;
   const agc = el('input', { type: 'checkbox' }); agc.checked = state.agc;
 
@@ -766,60 +1349,206 @@ function parentPanel(){
     ta.value = sel.notes; bpm.value = sel.bpm || 90; title.value = sel.title;
     title.disabled = !!BUILTIN.find(b => b.id === sel.id);
   }
-  songSel.addEventListener('change', () => { stopRec(); loadSel(); });
+  songSel.addEventListener('change', () => { const next = songSel.value; stopRec(); stopPlay(); playInfo.textContent = ''; askSave(); fillSongs(next); });
   const recInfo = el('div', { class: 'note-sm' }, '');
   const recBtn = el('button', { class: 'small', type: 'button' }, 'Optag fra guitar');
   recBtn.addEventListener('click', async () => {
     if (recording){ stopRec(); return; }
     try { await mic.start(); } catch (e){ toast(micError(e)); return; }
-    if (!ta.value.trim().endsWith(' ') && ta.value.trim()) ta.value = ta.value.trim() + ' ';
-    recording = true; recNotes = [];
+    recPrefix = ta.value.trim();
+    recording = true; recEv = [];
     mic.noteSubs.add(recSub);
     recBtn.textContent = 'Stop optagelse';
-    recInfo.textContent = 'Spil melodien en tone ad gangen. Tonerne bliver skrevet i feltet.';
+    recInfo.textContent = 'Spil melodien en tone ad gangen i et roligt, jævnt tempo. Tonerne bliver skrevet i feltet.';
   });
-  const clearBtn = el('button', { class: 'small', type: 'button', onclick: () => { ta.value = ''; recNotes = []; recInfo.textContent = ''; } }, 'Ryd');
-  const saveBtn = el('button', { class: 'primary small', type: 'button', onclick: () => {
+  const clearBtn = el('button', { class: 'small', type: 'button', onclick: () => { ta.value = ''; recPrefix = ''; recEv = []; recInfo.textContent = ''; } }, 'Ryd');
+
+  // Afspil melodien, så en voksen der ikke spiller guitar kan høre, om noderne er rigtige.
+  const playInfo = el('div', { class: 'note-sm' }, '');
+  const playBtn = el('button', { class: 'small primary', type: 'button' }, '▶ Afspil');
+  function stopPlay(){ player.stop(); playBtn.textContent = '▶ Afspil'; }
+  playBtn.addEventListener('click', () => {
+    if (player.playing){ stopPlay(); playInfo.textContent = ''; return; }
     stopRec();
+    const notes = parseNotes(ta.value);
+    if (!notes.length){ toast('Der er ingen toner at afspille'); return; }
+    playBtn.textContent = '■ Stop';
+    player.play(notes, Number(bpm.value) || 90,
+      (i, n) => { playInfo.textContent = 'Tone ' + (i + 1) + ' af ' + notes.length + ': ' + midiToToken(n.midi) + (n.dur !== 1 ? ' (' + String(n.dur).replace('.', ',') + ' slag)' : ''); },
+      () => { playBtn.textContent = '▶ Afspil'; playInfo.textContent = 'Færdig. Lyder det forkert, så ret tonen og afspil igen.'; });
+  });
+
+  // Hele melodien en oktav op eller ned.
+  function shiftOct(d){
+    stopPlay();
+    const notes = parseNotes(ta.value);
+    if (!notes.length) return toast('Der er ingen toner at flytte');
+    const lo = Math.min(...notes.map(n => n.midi)) + d, hi = Math.max(...notes.map(n => n.midi)) + d;
+    if (lo < OPEN[0]) return toast('Så dybt kan guitaren ikke spille. Den dybeste tone er E2.');
+    if (hi > OPEN[5] + 15) return toast('Så højt bliver det for svært. Den højeste tone ville være bånd ' + (hi - OPEN[5]) + '.');
+    ta.value = notes.map(n => midiToToken(n.midi + d, n.dur)).join(' ');
+    playInfo.textContent = 'Flyttet en oktav ' + (d > 0 ? 'op' : 'ned') + '. Tryk Gem sangen for at beholde det.';
+  }
+  const octDown = el('button', { class: 'small', type: 'button', onclick: () => shiftOct(-12) }, 'Oktav ned');
+  const octUp = el('button', { class: 'small', type: 'button', onclick: () => shiftOct(12) }, 'Oktav op');
+
+  // Tabs ind som toner.
+  const tabTa = el('textarea', { spellcheck: 'false', placeholder: 'H1 H3 e0 H1 e0 e1 e3:2\n\neller en hel tab:\ne|-----0---0-1-3---|\nB|-1-3---1---------|\nG|-----------------|\nD|-----------------|\nA|-----------------|\nE|-----------------|' });
+  const tabBtn = el('button', { class: 'small', type: 'button', onclick: () => {
+    stopPlay();
+    const r = tabsToNotes(tabTa.value);
+    if (!r.notes.length) return toast('Jeg kunne ikke finde nogen streng og bånd i teksten');
+    ta.value = (ta.value.trim() + ' ' + r.notes.map(n => midiToToken(n.midi, n.dur)).join(' ')).trim();
+    tabTa.value = '';
+    playInfo.textContent = r.notes.length + ' toner tilføjet fra tabs' + (r.skipped ? ' (' + r.skipped + ' ord sprunget over)' : '') + '. Tryk Afspil for at høre dem.';
+  } }, 'Tilføj fra tabs');
+
+  // Del sange mellem enheder som tekst (fx via Beskeder eller AirDrop).
+  const shareBox = el('textarea', { spellcheck: 'false', placeholder: 'Indsæt en kopieret sang eller backup her, og tryk Indsæt.' });
+  async function copyText(txt, okMsg){
+    try { await navigator.clipboard.writeText(txt); toast(okMsg); return true; }
+    catch (e){ shareBox.value = txt; shareBox.focus(); shareBox.select(); toast('Kopiér teksten i feltet nedenfor'); return false; }
+  }
+  const copyBtn = el('button', { class: 'small', type: 'button', onclick: async () => {
+    const isBuiltin = !!BUILTIN.find(b => b.id === sel.id);
+    const txt = JSON.stringify({ guitarsang: 1, id: isBuiltin ? sel.id : undefined, title: title.value.trim() || sel.title, bpm: Number(bpm.value) || 90, notes: ta.value.trim() });
+    if (!parseNotes(ta.value).length){ toast('Sangen har ingen toner endnu'); return; }
+    copyText(txt, 'Kopieret. Send teksten til den anden enhed og indsæt den her.');
+  } }, 'Kopiér sangen');
+
+  // Backup af alt: sange, rekorder, øvedage og indstillinger. Forældrekoden kommer ikke med.
+  const backupInfo = el('p', { class: 'note-sm' }, '');
+  function showBackupInfo(){
+    const n = Object.keys(state.over).filter(k => state.over[k] && state.over[k].notes).length + state.custom.length;
+    backupInfo.textContent = (n ? n + ' optagede eller egne sange på denne enhed. ' : '') +
+      (state.lastBackup ? 'Sidste backup: ' + new Date(state.lastBackup).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Der er ikke taget backup endnu.');
+  }
+  const backupBtn = el('button', { class: 'small', type: 'button', onclick: async () => {
+    const txt = JSON.stringify({ guitarbackup: 1, saved: new Date().toISOString(), goalMin: state.goalMin, dk: state.dk, agc: state.agc,
+      over: state.over, custom: state.custom, best: state.best, days: state.days, open: state.open, stars: state.stars });
+    if (await copyText(txt, 'Backup kopieret. Sæt den ind i en note i Noter, og gem den.')){
+      state.lastBackup = new Date().toISOString(); save(); showBackupInfo();
+    }
+  } }, 'Kopiér backup af alt');
+  // Gendan lægger backuppen oven i det, der er på enheden: sange fra backuppen vinder, intet andet slettes.
+  function restoreBackup(d){
+    const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+    let songs = 0;
+    if (isObj(d.over)) for (const [id, v] of Object.entries(d.over)){
+      if (isObj(v) && typeof v.notes === 'string' && v.notes.trim()){ state.over[id] = { notes: v.notes, bpm: clampBpm(v.bpm) }; songs++; }
+    }
+    if (Array.isArray(d.custom)) for (const c of d.custom){
+      if (!isObj(c) || typeof c.id !== 'string' || typeof c.notes !== 'string') continue;
+      const s = { id: c.id, title: String(c.title || 'Egen sang').slice(0, 60), sub: String(c.sub || 'Egen sang').slice(0, 60), bpm: clampBpm(c.bpm), notes: c.notes };
+      const i = state.custom.findIndex(x => x.id === c.id);
+      if (i >= 0) state.custom[i] = s; else state.custom.push(s);
+      songs++;
+    }
+    if (isObj(d.best)) for (const [id, v] of Object.entries(d.best)) if (Number(v) > (state.best[id] || 0)) state.best[id] = Number(v);
+    if (isObj(d.days)) for (const [k, v] of Object.entries(d.days)) if (Number(v) > (state.days[k] || 0)) state.days[k] = Number(v);
+    if (isObj(d.open)) for (const [k, v] of Object.entries(d.open)) if (Number(v) > (state.open[k] || 0)) state.open[k] = Number(v);
+    if (isObj(d.stars)) for (const [k, v] of Object.entries(d.stars)) if (Number(v) > (state.stars[k] || 0)) state.stars[k] = Math.min(3, Number(v));
+    if (Number(d.goalMin)){ state.goalMin = Math.max(1, Math.min(60, Number(d.goalMin))); goal.value = state.goalMin; }
+    if (typeof d.dk === 'boolean'){ state.dk = d.dk; dk.checked = d.dk; }
+    if (typeof d.agc === 'boolean'){ state.agc = d.agc; agc.checked = d.agc; }
+    save(); fillSongs(sel && sel.id); updatePill(); showBackupInfo(); renderGoal(); renderStats();
+    toast('Backup gendannet: ' + songs + ' sange' + (d.saved ? ' fra ' + new Date(d.saved).toLocaleDateString('da-DK') : ''));
+  }
+
+  const importBtn = el('button', { class: 'small', type: 'button', onclick: () => {
+    const raw = shareBox.value.trim();
+    if (!raw) return toast('Indsæt først en sang eller en backup i feltet');
+    let d = null;
+    try { d = JSON.parse(raw); } catch (e) { d = { notes: raw }; }
+    stopRec(); stopPlay(); askSave();
+    if (d && d.guitarbackup){ restoreBackup(d); shareBox.value = ''; return; }
+    if (!d || typeof d.notes !== 'string' || !parseNotes(d.notes).length) return toast('Teksten indeholder ingen toner, jeg kan læse');
+    const data = { notes: d.notes.trim(), bpm: Math.max(40, Math.min(200, Number(d.bpm) || 90)) };
+    let id;
+    if (d.id && BUILTIN.find(b => b.id === d.id)){ id = d.id; state.over[id] = data; }
+    else { id = 'egen' + Date.now(); state.custom.push(Object.assign({ id, title: String(d.title || 'Indsat sang').slice(0, 60), sub: 'Egen sang' }, data)); }
+    save(); fillSongs(id); shareBox.value = '';
+    toast('Tilføjet: ' + (allSongs().find(s => s.id === id) || {}).title);
+  } }, 'Indsæt');
+  function saveCurrent(){
     const isBuiltin = BUILTIN.find(b => b.id === sel.id);
-    const data = { notes: ta.value.trim(), bpm: Number(bpm.value) || 90 };
+    const data = { notes: ta.value.trim(), bpm: clampBpm(bpm.value) };
     if (isBuiltin) state.over[sel.id] = data;
     else { const c = state.custom.find(x => x.id === sel.id); if (c){ Object.assign(c, data, { title: title.value.trim() || c.title }); } }
-    save(); fillSongs(sel.id); toast('Gemt');
+    save();
+  }
+  function isDirty(){
+    if (!sel) return false;
+    return ta.value.trim() !== String(sel.notes || '').trim() || String(clampBpm(bpm.value)) !== String(sel.bpm || 90) ||
+      (!title.disabled && title.value.trim() !== sel.title);
+  }
+  // Før der skiftes sang eller lukkes: spørg, hvis der er ændringer, der ikke er gemt.
+  function askSave(){
+    if (isDirty() && confirm('Du har ændret »' + sel.title + '«. Vil du gemme ændringerne?')){ saveCurrent(); toast('Gemt'); }
+  }
+  const saveBtn = el('button', { class: 'primary small', type: 'button', onclick: () => {
+    stopRec();
+    saveCurrent(); fillSongs(sel.id); toast('Gemt');
   } }, 'Gem sangen');
   const newBtn = el('button', { class: 'small', type: 'button', onclick: () => {
-    stopRec();
+    stopRec(); stopPlay(); askSave();
     const id = 'egen' + Date.now();
     state.custom.push({ id, title: 'Ny sang', sub: 'Egen sang', bpm: 90, notes: '' });
     save(); fillSongs(id); title.disabled = false; title.focus();
   } }, 'Ny sang');
   const delBtn = el('button', { class: 'small', type: 'button', onclick: () => {
-    if (BUILTIN.find(b => b.id === sel.id)){ delete state.over[sel.id]; save(); fillSongs(sel.id); toast('Nulstillet til standard'); }
-    else { state.custom = state.custom.filter(x => x.id !== sel.id); save(); fillSongs(); toast('Sangen er slettet'); }
+    stopRec(); stopPlay();
+    if (BUILTIN.find(b => b.id === sel.id)){
+      if (!state.over[sel.id]){ toast('Sangen er allerede som standard'); return; }
+      if (!confirm('Nulstil »' + sel.title + '«? De toner, du har optaget eller skrevet, slettes. Det kan ikke fortrydes.')) return;
+      delete state.over[sel.id]; save(); fillSongs(sel.id); toast('Nulstillet til standard');
+    }
+    else {
+      if (!confirm('Slet »' + sel.title + '«? Det kan ikke fortrydes.')) return;
+      state.custom = state.custom.filter(x => x.id !== sel.id); save(); fillSongs(); toast('Sangen er slettet');
+    }
   } }, 'Nulstil / slet');
 
   panel.append(
-    el('h2', {}, 'Forældre'),
-    el('label', {}, 'Minutter, før spillet åbner'), goal,
+    el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:4px' },
+      el('h2', { style: 'margin:0' }, 'Forældre'),
+      el('button', { class: 'small', type: 'button', onclick: () => closePanel() }, 'Luk')),
+    el('label', {}, 'Øvetid, før spillet åbner'), presetRow, goalHint,
+    el('p', { class: 'note-sm' }, 'Øvetiden tæller kun, mens appen hører guitaren, plus 3 sekunder efter hver tone. Pauser, snak og stilhed tæller ikke. Tiden med Øv åben måles ved siden af, så du kan se forskellen.'),
+    el('label', {}, 'De sidste 7 dage'), statsEl,
     el('label', { class: 'chk' }, dk, 'Danske nodenavne (H i stedet for B)'),
     el('label', { class: 'chk' }, agc, 'Lad iPad\'en forstærke mikrofonen (slå til, hvis tonerne ikke bliver hørt)'),
     el('div', { class: 'row' },
       el('button', { class: 'small', type: 'button', onclick: () => { state.forceDay = todayKey(); save(); updatePill(); toast('Spillet er åbent resten af dagen'); } }, 'Åbn spillet i dag'),
-      el('button', { class: 'small', type: 'button', onclick: () => { state.days[todayKey()] = 0; state.forceDay = ''; save(); updatePill(); toast('Dagens øvetid er nulstillet'); } }, 'Nulstil dagens tid')),
+      el('button', { class: 'small', type: 'button', onclick: () => { state.days[todayKey()] = 0; state.forceDay = ''; save(); updatePill(); toast('Dagens øvetid er nulstillet'); } }, 'Nulstil dagens tid'),
+      el('button', { class: 'small', type: 'button', onclick: () => { closePanel(); parentGate(true); } }, 'Skift forældrekode')),
     el('hr', { style: 'border:0;border-top:1px solid var(--line);margin:18px 0' }),
     el('h2', {}, 'Sange og noder'),
     el('label', {}, 'Vælg sang'), songSel,
     el('label', {}, 'Titel'), title,
     el('label', {}, 'Tempo (slag pr. minut)'), bpm,
     el('label', {}, 'Toner'), ta,
-    el('p', { class: 'note-sm' }, 'Skriv toner som E4 G4 C4:2 (tonenavn, oktav, evt. :længde i slag). Eller tryk Optag og spil melodien på guitaren. Ret derefter længderne.'),
+    el('p', { class: 'note-sm' }, 'Skriv toner som E4 G4 C4:2 (tonenavn, oktav, evt. :længde i slag). Eller tryk Optag og spil, syng eller nyn melodien. Tryk Afspil for at høre, om det lyder rigtigt.'),
+    el('div', { class: 'row' }, playBtn, octDown, octUp), playInfo,
+    el('label', { class: 'chk' }, guess, 'Gæt længder og tempo ud fra rytmen, når jeg optager'),
     el('div', { class: 'row' }, recBtn, clearBtn, newBtn, delBtn), recInfo,
+    el('label', {}, 'Fra tabs'), tabTa,
+    el('p', { class: 'note-sm' }, 'Skriv streng og bånd: E = tykkeste streng, A, D, G, H, e = tyndeste. H7 betyder H-strengen, 7. bånd. :2 betyder to slag. Du kan også indsætte en hel tab fra nettet med de seks linjer. Så gættes længderne ud fra afstanden mellem tallene.'),
+    el('div', { class: 'row' }, tabBtn),
+    el('hr', { style: 'border:0;border-top:1px solid var(--line);margin:18px 0' }),
+    el('h2', {}, 'Backup og deling'),
+    el('p', { class: 'note-sm' }, 'Kopiér backup af alt tager alle sange, rekorder, øvedage og indstillinger. Sæt teksten ind i en note i Noter. Er sangene væk, eller skal de over på en anden iPad, så indsæt teksten nedenfor og tryk Indsæt. Intet bliver slettet ved en gendannelse.'),
+    el('div', { class: 'row' }, backupBtn), backupInfo,
+    el('p', { class: 'note-sm' }, 'Kopiér sangen tager kun den valgte sang, fx for at sende den i Beskeder. En optaget Mariehønen eller Thunderstruck lander på sin egen plads.'),
+    el('div', { class: 'row' }, copyBtn),
+    el('label', {}, 'Indsæt sang eller backup'), shareBox,
+    el('div', { class: 'row' }, importBtn),
     el('div', { class: 'row', style: 'margin-top:16px;justify-content:flex-end' },
       saveBtn,
       el('button', { type: 'button', onclick: closePanel }, 'Luk')));
   function closePanel(){
-    stopRec();
-    state.goalMin = Math.max(1, Math.min(60, Number(goal.value) || 5));
+    stopRec(); stopPlay(); askSave();
+    state.goalMin = goalVal();
     state.dk = dk.checked;
     const agcChanged = state.agc !== agc.checked;
     state.agc = agc.checked;
@@ -828,12 +1557,74 @@ function parentPanel(){
     if (!current || current.wake === false) show(homeView());
   }
   fillSongs();
+  showBackupInfo();
+  renderGoal(); renderStats();
   document.body.append(scrim);
 }
-document.getElementById('parentBtn').addEventListener('click', parentPanel);
+/* ---------- Forældrekode ---------- */
+// Forældre åbnes altid fra forsiden, så en voksens optagelse ikke tæller som barnets øvning eller spil.
+function openParent(){ if (current && current.wake) show(homeView()); parentPanel(); }
+// Firecifret kode foran Forældre. Glemt kode: åbn guitar.html?nulstilkode (står ikke i appen).
+let pinFails = 0, pinLockUntil = 0;
+function parentGate(change){
+  const setting = change || !state.pin;
+  const scrim = el('div', { class: 'scrim' });
+  const panel = el('div', { class: 'panel pinpanel' });
+  scrim.append(panel);
+  let entry = '', first = '';
+  const title = el('h2', {}, change ? 'Vælg en ny kode' : setting ? 'Vælg en forældrekode' : 'Forældrekode');
+  const info = el('p', { class: 'note-sm' }, setting
+    ? 'Vælg fire cifre, som kun de voksne kender. Koden skal bruges, hver gang Forældre åbnes.'
+    : 'Skriv koden for at åbne Forældre.');
+  const dots = el('div', { class: 'pindots' });
+  const renderDots = () => dots.replaceChildren(...[0, 1, 2, 3].map(i => el('i', { class: i < entry.length ? 'on' : '' })));
+  const close = () => { document.removeEventListener('keydown', onKey); scrim.remove(); };
+  function wrongShake(){ panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake'); }
+  function check(){
+    if (setting){
+      if (!first){ first = entry; entry = ''; title.textContent = 'Skriv koden igen'; renderDots(); return; }
+      if (entry === first){ state.pin = entry; save(); close(); toast('Koden er gemt'); openParent(); }
+      else { first = ''; entry = ''; title.textContent = 'Koderne var ikke ens'; info.textContent = 'Vælg fire cifre igen.'; renderDots(); wrongShake(); }
+      return;
+    }
+    if (entry === state.pin){ pinFails = 0; close(); openParent(); return; }
+    pinFails++; entry = ''; renderDots(); wrongShake();
+    if (pinFails >= 3){ pinLockUntil = Date.now() + 30000; pinFails = 0; info.textContent = 'Forkert kode tre gange. Vent 30 sekunder.'; }
+    else info.textContent = 'Forkert kode. Prøv igen.';
+  }
+  function press(d){
+    if (Date.now() < pinLockUntil){ info.textContent = 'Vent ' + Math.ceil((pinLockUntil - Date.now()) / 1000) + ' sekunder.'; return; }
+    if (entry.length >= 4) return;
+    entry += d; renderDots();
+    if (entry.length === 4) setTimeout(check, 150);
+  }
+  function back(){ entry = entry.slice(0, -1); renderDots(); }
+  const onKey = e => {
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') back();
+    else if (e.key === 'Escape') close();
+  };
+  document.addEventListener('keydown', onKey);
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => el('button', { type: 'button', onclick: () => press(d) }, d));
+  keys.push(el('button', { class: 'small', type: 'button', onclick: close }, 'Annullér'),
+    el('button', { type: 'button', onclick: () => press('0') }, '0'),
+    el('button', { type: 'button', 'aria-label': 'Slet', onclick: back }, '⌫'));
+  const lockic = el('div', { class: 'lockic', 'aria-hidden': 'true' });
+  lockic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  panel.append(lockic, title, info, dots, el('div', { class: 'keypad' }, keys));
+  renderDots();
+  document.body.append(scrim);
+}
+document.getElementById('parentBtn').addEventListener('click', () => parentGate(false));
+document.getElementById('tuneBtn').addEventListener('click', () => show(tunerView()));
 
 /* ---------- Start ---------- */
 load();
+if (/[?&]nulstilkode\b/.test(location.search)){
+  state.pin = ''; save();
+  history.replaceState(null, '', location.pathname);
+  setTimeout(() => toast('Forældrekoden er fjernet. Vælg en ny under Forældre.'), 300);
+}
 updatePill();
 show(homeView());
 if (!window.isSecureContext){
