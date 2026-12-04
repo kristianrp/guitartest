@@ -446,7 +446,7 @@ const mic = {
   ctx: null, stream: null, source: null, analyser: null, buf: null, timer: null,
   running: false, rms: 0, clarity: 0, lastSound: 0, deafUntil: 0,
   noteSubs: new Set(), tickSubs: new Set(), stateSubs: new Set(),
-  recent: [], cand: null, candN: 0, armed: true, lastEmit: -99, lastOk: 0, prevRms: 0, minRms: 1, lastTick: 0,
+  recent: [], cand: null, candN: 0, armed: true, lastEmit: -99, lastOk: 0, prevRms: 0, minRms: 1, lastTick: 0, emitT: 0,
 
   // Lytter kun rigtigt, når lyden kører. Safari kan sætte den på pause, selvom mikrofonen er tændt.
   get listening(){ return this.running && !!this.ctx && this.ctx.state === 'running'; },
@@ -515,6 +515,12 @@ const mic = {
     this.rms = r.rms; this.clarity = r.clarity;
     if (r.rms >= RMS_GATE * 2) this.lastSound = now;
 
+    // Et nyt anslag ses som et hop i lydstyrken. Selve anslaget er ofte støj uden tydelig tone,
+    // så det skal opdages her, uanset om tonen er klar, ellers tæller samme tone to gange i træk ikke.
+    if (!this.armed){
+      this.minRms = Math.min(this.minRms, r.rms);
+      if (now - this.emitT > 200 && r.rms > this.prevRms * 1.2 && r.rms > this.minRms * 1.25 && r.rms > RMS_GATE * 1.5) this.armed = true;
+    }
     const ok = r.freq && r.clarity >= 0.8 && r.freq >= 70 && r.freq <= 1000;
     if (ok){
       if (this.recent.length && Math.abs(1200 * Math.log2(r.freq / median(this.recent))) > 80) this.recent = [];
@@ -525,14 +531,12 @@ const mic = {
       if (midi === this.cand) this.candN++; else { this.cand = midi; this.candN = 1; }
 
       if (!this.armed){
-        this.minRms = Math.min(this.minRms, r.rms);
         const newNote = this.candN >= 2 && midi !== this.lastEmit && Math.abs(midi - this.lastEmit) % 12 !== 0;
         const gap = now - this.lastOk > 200;
-        const attack = r.rms > this.prevRms * 1.2 && r.rms > this.minRms * 1.25 && r.rms > RMS_GATE * 1.5;
-        if (newNote || gap || attack) this.armed = true;
+        if (newNote || gap) this.armed = true;
       }
       if (this.armed && this.candN >= 2){
-        this.armed = false; this.lastEmit = midi; this.minRms = r.rms;
+        this.armed = false; this.lastEmit = midi; this.minRms = r.rms; this.emitT = now;
         this.noteSubs.forEach(fn => fn(midi, f));
       }
       this.lastOk = now;
